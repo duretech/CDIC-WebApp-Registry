@@ -46,9 +46,14 @@ function a11yProps(index) {
 export default function InsulineTabs(props) {
   const { t, i18n } = useTranslation(); 
 
-  const { dashboardLineChart, onTabChange, selectedYear } = props;
+  const { dashboardLineChart, onTabChange, selectedYear, selectedTab } = props;
   const [value, setValue] = React.useState(0);
+  const activeValue = typeof selectedTab === "number" ? selectedTab : value;
   
+  React.useEffect(() => {
+    setValue(selectedTab);
+  }, [selectedTab]);
+
   const handleChange = (event, newValue) => {
     console.log("handleChange", newValue);
     setValue(newValue);
@@ -74,7 +79,7 @@ export default function InsulineTabs(props) {
          
          
         </Tabs> */}
-        <Tabs value={value} onChange={handleChange} aria-label="basic tabs example" variant="scrollable"
+        <Tabs value={activeValue} onChange={handleChange} aria-label="basic tabs example" variant="scrollable"
   scrollButtons
   allowScrollButtonsMobile>
   {(
@@ -96,16 +101,16 @@ export default function InsulineTabs(props) {
 </Tabs>
        {/* <FastForwardIcon className='mb-10px'></FastForwardIcon> */}
       </Box>
-      <CustomTabPanel value={value} index={0}>
+      <CustomTabPanel value={activeValue} index={0}>
       <LineChart dashboardLineChart={dashboardLineChart?dashboardLineChart:""}
       selectedYear={selectedYear}/>
       </CustomTabPanel>
-      <CustomTabPanel value={value} index={1}>
-        <HBA1c dashboardLineChart={value && value == 1? dashboardLineChart?dashboardLineChart:"":""}
+      <CustomTabPanel value={activeValue} index={1}>
+        <HBA1c dashboardLineChart={activeValue === 1 ? dashboardLineChart?dashboardLineChart:"":""}
         selectedYear={selectedYear}/>
       </CustomTabPanel>
-      <CustomTabPanel value={value} index={2}>
-        <Glucose dashboardLineChart={value && value == 2? dashboardLineChart?dashboardLineChart:"":""}
+      <CustomTabPanel value={activeValue} index={2}>
+        <Glucose dashboardLineChart={activeValue === 2 ? dashboardLineChart?dashboardLineChart:"":""}
         selectedYear={selectedYear}/>
       </CustomTabPanel>
     </Box>
@@ -115,5 +120,6 @@ export default function InsulineTabs(props) {
 InsulineTabs.propTypes = {
   dashboardLineChart: PropTypes.array.isRequired,
   onTabChange: PropTypes.func.isRequired, // Adding PropTypes validation for the new prop
-  selectedYear: PropTypes.number.isRequired
+  selectedYear: PropTypes.number.isRequired,
+  selectedTab: PropTypes.number
 };

@@ -52,7 +52,9 @@ function a11yProps(index) {
 export default function BasicTestsTabs(props) {
   const { t, i18n } = useTranslation();   
   const [value, setValue] = React.useState(0);
-  const { basicTestData, onTabChange } = props;
+  const { basicTestData, onTabChange, selectedTab } = props;
+  const activeValue = typeof selectedTab === "number" ? selectedTab : value;
+
   const [sessionUserBoValue, setSessionUserBoValue] = React.useState(null);
    
   async function getMetaData() {
@@ -62,6 +64,10 @@ export default function BasicTestsTabs(props) {
   React.useEffect(() => {
     getMetaData();
   }, []);
+
+  React.useEffect(() => {
+    setValue(selectedTab);
+  }, [selectedTab]);
 
   let isDrop = sessionUserBoValue?.userRoles?.find(
       (role) => role.name === "DROP-HCP"
@@ -80,7 +86,7 @@ export default function BasicTestsTabs(props) {
   return (
     <Box sx={{ width: '100%' }} className="insuline-chartSection insulinBasicTabs commonHomeTabs">
       <Box sx className="insuline-tabs">
-        <Tabs value={value} onChange={handleChange} aria-label="basic tabs example"  variant="scrollable"
+        <Tabs value={typeof selectedTab === "number" ? selectedTab : value} onChange={handleChange} aria-label="basic tabs example"  variant="scrollable"
   scrollButtons
   allowScrollButtonsMobile>
           <Tab label={t("BASIC TESTS")} {...a11yProps(0)} />
@@ -92,15 +98,21 @@ export default function BasicTestsTabs(props) {
         </Tabs>
        {/* <FastForwardIcon className='mb-10px'></FastForwardIcon> */}
       </Box>
-      <CustomTabPanel value={value} index={0}>
+      <CustomTabPanel value={typeof selectedTab === "number" ? selectedTab : value} index={0}>
         <BasicTests basicTestData={basicTestData?basicTestData:""}/>
       </CustomTabPanel>
-      <CustomTabPanel value={value} index={1}>
-        <LipidProfile basicTestData={value && value == 1? basicTestData?basicTestData:"":""}/>
+      <CustomTabPanel value={typeof selectedTab === "number" ? selectedTab : value} index={1}>
+        <LipidProfile basicTestData={activeValue === 1 ? basicTestData?basicTestData:"":""}/>
       </CustomTabPanel>
-      <CustomTabPanel value={value} index={2}>
-        <ThyroidProfile basicTestData={value && value == 2? basicTestData?basicTestData:"":""}/>
+      <CustomTabPanel value={typeof selectedTab === "number" ? selectedTab : value} index={2}>
+        <ThyroidProfile basicTestData={activeValue === 2 ? basicTestData?basicTestData:"":""}/>
       </CustomTabPanel>
     </Box>
   );
 }
+
+BasicTestsTabs.propTypes = {
+  basicTestData: PropTypes.any,
+  onTabChange: PropTypes.func,
+  selectedTab: PropTypes.number,
+};

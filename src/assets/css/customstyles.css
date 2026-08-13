@@ -12913,3 +12913,76 @@ body.theme_red .searchformcontainer .patient-filter .MuiFormControl-root{
    height: 480px !important;
 }
 }
+
+/* Dashboard header actions */
+.dashboard-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-left: auto;
+}
+
+/* Export button */
+.dashboard-export-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  min-width: 100px;
+  height: 36px;
+
+  padding: 8px 16px;
+
+  border: none;
+  outline: none;
+  border-radius: 4px;
+
+  background: #001965;
+  color: #ffffff;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: opacity 0.2s ease;
+}
+
+.dashboard-export-btn:hover {
+  opacity: 0.9;
+}
+
+.dashboard-export-btn:focus {
+  outline: none;
+}
+
+.dashboard-export-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Filter icon */
+.dashboard-filter-icon {
+  cursor: pointer !important;
+  margin: 0 !important;
+  width: 24px;
+  height: 24px;
+}
+.export-loader {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,255,255,.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: export-loader-spin .7s linear infinite;
+}
+@keyframes export-loader-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+
+

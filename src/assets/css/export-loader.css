@@ -1,0 +1,33 @@
+.pdf-export-button {
+  min-width: 105px;
+  height: 36px;
+  border: 0;
+  border-radius: 4px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  background: #001965;
+  color: #fff;
+  font-weight: 600;
+}
+
+.pdf-export-button:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.pdf-export-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255,255,255,.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: pdf-export-spin .8s linear infinite;
+}
+
+@keyframes pdf-export-spin {
+  to { transform: rotate(360deg); }
+}
