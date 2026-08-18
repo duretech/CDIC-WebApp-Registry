@@ -254,6 +254,7 @@ function NewThemeHomePage(props) {
   const [tabValue, setTabValue] = useState(0);
   const [basicTabValue, setBasicTabValue] = useState(0);
   const [isExporting, setIsExporting] = useState(false);
+  const [isAllChartRender, setIsAllChartRender] = useState(false);
   const [basicTestBarChart, setBasicTestBarChart] = React.useState(null);
   const [followUpChart, setFollowUpChart] = React.useState(null);
   const [transferInCount, setTransferInCount] = React.useState("0");
@@ -1175,6 +1176,9 @@ function NewThemeHomePage(props) {
       })
       .catch((e) => {
         console.log(e);
+      })
+      .finally((r) => {
+          setIsAllChartRender(true);
       });
   }
 
@@ -3020,32 +3024,34 @@ function NewThemeHomePage(props) {
                           <h4 className="main-heading mb-0 mt-0">
                             {t("T1D ANALYTICAL DASHBOARD OVERVIEW")}
                           </h4>
-                          <div className="dashboard-header-actions pdf-exclude">
-                            <button
-                              type="button"
-                              className="pdf-exclude dashboard-export-btn"
-                              onClick={handleExportPDF}
-                              disabled={isExporting}
-                            >
-                              {isExporting ? (
-                                <>
-                                  <CircularProgress
-                                    size={16}
-                                    thickness={5}
-                                    style={{ color: "#fff", marginRight: "8px" }}
-                                  />
-                                  Exporting...
-                                </>
-                              ) : (
-                                "Export"
-                              )}
-                            </button>
-                            <FilterIcon
-                              style={{ cursor: "pointer" }}
-                              onClick={openFilter}
-                              className="pdf-exclude dashboard-filter-icon"
-                            />
-                          </div>
+                            <div className="dashboard-header-actions pdf-exclude">
+                              <button
+                                type="button"
+                                //className="pdf-exclude dashboard-export-btn"
+                                className={isAllChartRender ? "pdf-exclude dashboard-export-btn" : "pdf-exclude dashboard-export-btn disabled"}
+                                onClick={handleExportPDF}
+                                disabled={isExporting}
+                              >
+                                {isExporting ? (
+                                  <>
+                                    <CircularProgress
+                                      size={16}
+                                      thickness={5}
+                                      style={{ color: "#fff", marginRight: "8px" }}
+                                    />
+                                    Exporting...
+                                  </>
+                                ) : (
+                                  "Export"
+                                )}
+                              </button>
+                              <FilterIcon
+                                style={{ cursor: "pointer" }}
+                                onClick={openFilter}
+                                className={isAllChartRender ? "pdf-exclude dashboard-filter-icon" : "pdf-exclude dashboard-filter-icon disabled"}
+                              />
+                            </div>
+                          
                           {openHomePageFilter ? (
                             <>
                               <div ref={filterRef} className="filter-container">
@@ -4241,7 +4247,8 @@ function NewThemeHomePage(props) {
 
                             <button
                               type="button"
-                              className="pdf-exclude dashboard-export-btn"
+                              //className="pdf-exclude dashboard-export-btn"
+                              className={isAllChartRender ? "pdf-exclude dashboard-export-btn" : "pdf-exclude dashboard-export-btn disabled"}
                               onClick={handleExportPDF}
                               disabled={isExporting}
                             >
@@ -4261,9 +4268,9 @@ function NewThemeHomePage(props) {
                             <FilterIcon
                               style={{ cursor: "pointer" }}
                               onClick={openFilter}
-                              className="pdf-exclude dashboard-filter-icon"
+                              className={isAllChartRender ? "pdf-exclude dashboard-filter-icon": "pdf-exclude dashboard-filter-icon disabled"}
                             />
-                          </div>
+                           </div>
                           {openHomePageFilter ? (
                             <>
                               <div ref={filterRef} className="filter-container">

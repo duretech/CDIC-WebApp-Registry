@@ -12930,10 +12930,10 @@ body.theme_red .searchformcontainer .patient-filter .MuiFormControl-root{
   justify-content: center;
   gap: 6px;
 
-  min-width: 100px;
+  min-width: 80px;
   height: 36px;
 
-  padding: 8px 16px;
+  padding: 8px 10px;
 
   border: none;
   outline: none;

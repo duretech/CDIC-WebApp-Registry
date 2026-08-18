@@ -493,19 +493,119 @@ export const exportPDF = async ({
         window.scrollTo(scrollX, scrollY);
         await nextPaint();
 
-        pdf.save("T1D-Dashboard.pdf");
+        const fileName = "Registry-Dashboard-Overview.pdf";
+        const pdfBlob = pdf.output("blob");
 
-        // Show one translated success popup after the PDF has been saved.
-        setTimeout(() => {
-            swal({
-                title: t ? t("Success") : "Success",
-                text: t
-                    ? t("PDF generated successfully.")
-                    : "PDF generated successfully.",
-                icon: "success",
-                button: t ? t("OK") : "OK",
+        const showSuccess = (message) => {
+            setTimeout(() => {
+                swal({
+                    title: t ? t("Success") : "Success",
+                    text: t ? t(message) : message,
+                    icon: "success",
+                    button: t ? t("OK") : "OK",
+                });
+            }, 0);
+        };
+
+        const saveForCordova = async () => {
+            const cordovaFile = window.cordova?.file;
+
+            if (!window.cordova || !cordovaFile) return false;
+
+            const directoryUrl =
+                cordovaFile.cacheDirectory ||
+                cordovaFile.dataDirectory;
+
+            if (!directoryUrl || !window.resolveLocalFileSystemURL) {
+                return false;
+            }
+
+            const fileUrl = await new Promise((resolve, reject) => {
+                window.resolveLocalFileSystemURL(
+                    directoryUrl,
+                    (directoryEntry) => {
+                        directoryEntry.getFile(
+                            fileName,
+                            { create: true, exclusive: false },
+                            (fileEntry) => {
+                                fileEntry.createWriter(
+                                    (fileWriter) => {
+                                        fileWriter.onwriteend = () =>
+                                            //resolve(fileEntry.toURL());
+                                            //alert("fileEntry.nativeURL",fileEntry.nativeURL)
+                                            resolve(fileEntry.nativeURL);
+                                        fileWriter.onerror = reject;
+                                        fileWriter.write(pdfBlob);
+                                    },
+                                    reject
+                                );
+                            },
+                            reject
+                        );
+                    },
+                    reject
+                );
             });
-        }, 0);
+
+            if (window.cordova.plugins?.fileOpener2) {
+                await new Promise((resolve) => {
+                    window.cordova.plugins.fileOpener2.open(
+                        fileUrl,
+                        "application/pdf",
+                        {
+                            error: () => resolve(),
+                            success: () => resolve(),
+                        }
+                    );
+                });
+
+                showSuccess("PDF generated successfully.");
+                return true;
+            }
+
+            if (
+                navigator.share &&
+                typeof File !== "undefined" &&
+                navigator.canShare
+            ) {
+                try {
+                    const shareFile = new File(
+                        [pdfBlob],
+                        fileName,
+                        { type: "application/pdf" }
+                    );
+
+                    if (navigator.canShare({ files: [shareFile] })) {
+                        await navigator.share({
+                            title: "T1D Dashboard",
+                            files: [shareFile],
+                        });
+                        return true;
+                    }
+                } catch (shareError) {
+                    console.warn(
+                        "PDF share cancelled/unavailable:",
+                        shareError
+                    );
+                }
+            }
+
+            showSuccess("PDF generated successfully.");
+            return true;
+        };
+
+        try {
+            const savedByCordova = await saveForCordova();
+
+            if (!savedByCordova) {
+                pdf.save(fileName);
+                showSuccess("PDF generated successfully.");
+            }
+        } catch (saveError) {
+            console.error("Cordova PDF save failed:", saveError);
+            pdf.save(fileName);
+            showSuccess("PDF generated successfully.");
+        }
     } finally {
         window.scrollTo(scrollX, scrollY);
     }
