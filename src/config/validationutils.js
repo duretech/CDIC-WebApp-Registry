@@ -1384,9 +1384,43 @@ export const getRangeValues = (currentStage, dataElementId) => {
         
             const lowRangeAttr = dataElementObj.dataElement.attributeValues.find(attr => attr.attribute.name === 'lowRange');
             const highRangeAttr = dataElementObj.dataElement.attributeValues.find(attr => attr.attribute.name === 'highRange');
+            const rangeValidationAttr = dataElementObj.dataElement.attributeValues.find(attr => attr.attribute.name === 'rangeValidation');
 
          
-            if (lowRangeAttr && highRangeAttr) {
+            if (lowRangeAttr && highRangeAttr && (!rangeValidationAttr || (rangeValidationAttr && rangeValidationAttr.value == "warning"))) {
+                const lowRange = parseFloat(lowRangeAttr.value);
+                const highRange = parseFloat(highRangeAttr.value);
+                return { lowRange, highRange };
+            } else {
+                console.warn('Low range or high range attribute not found.');
+                return null;
+            }
+        } else {
+            console.warn('Range enabled attribute is not set to true.');
+            return null;
+        }
+    } else {
+        console.warn('Data element not found.');
+        return null;
+    }
+};
+
+export const getRangeErrorValues = (currentStage, dataElementId) => {
+
+    const dataElementObj = currentStage.programStageDataElements.find(element => element.dataElement.id === dataElementId);
+
+    if (dataElementObj) {
+     
+        const rangeEnabled = dataElementObj.dataElement.attributeValues.find(attr => attr.attribute.name === 'rangeEnabled' && attr.value === 'true');
+        
+        if (rangeEnabled) {
+        
+            const lowRangeAttr = dataElementObj.dataElement.attributeValues.find(attr => attr.attribute.name === 'lowRange');
+            const highRangeAttr = dataElementObj.dataElement.attributeValues.find(attr => attr.attribute.name === 'highRange');
+            const rangeValidationAttr = dataElementObj.dataElement.attributeValues.find(attr => attr.attribute.name === 'rangeValidation');
+
+         
+            if (lowRangeAttr && highRangeAttr && rangeValidationAttr && rangeValidationAttr.value == "prevent") {
                 const lowRange = parseFloat(lowRangeAttr.value);
                 const highRange = parseFloat(highRangeAttr.value);
                 return { lowRange, highRange };

@@ -81,6 +81,7 @@ import {
   getGlucoseSettings,
   getBMICategory,
   getBMIZScoreCategory,
+  getRangeErrorValues
 } from "../../config/validationutils";
 import swal from "sweetalert";
 import Swal from "sweetalert2"
@@ -2375,6 +2376,9 @@ function IntegerConfig(props) {
   let programuid = programBoDetails?.programuid || "";
   let trackedEntityInstance =
     activeCaseDetails?.data?.trackedEntityInstance || "";
+  let currentStageBO = programData.programStages.find(
+    (stage) => stage.name === currentstagename
+  );
   let bmiCategoryLabel = "";
   // let age = activeCaseFormData?.data?.formFormat?.[customfieldobj.regage] || "";
   let age = "";
@@ -2796,13 +2800,70 @@ useEffect(() => {
         : undefined
       : undefined;
 
+  const rangeValidator = (rangeValues) => (value) => {
+    if (!rangeValues) {
+      return undefined;
+    }
+
+    if (value === undefined || value === null || value === "") {
+      return undefined;
+    }
+
+    const numericValue = Number(value);
+
+    if (Number.isNaN(numericValue)) {
+      return undefined;
+    }
+
+    console.log("numericValue ",numericValue,value)
+    if (
+      numericValue < rangeValues.lowRange ||
+      numericValue > rangeValues.highRange
+    ) {
+      return numericValue < rangeValues.lowRange ? `${t("The value")} ${value} ${t("falls below the lower limit of")} ${rangeValues.lowRange}.` : `${t("The value")} ${value} ${t("exceeds the upper limit of")} ${rangeValues.highRange}.`
+    }
+
+    return undefined;
+  };
+  
+  const rangeErrorValues = currentStageBO ? getRangeErrorValues(
+    currentStageBO,
+    fieldData.dataElement.id
+  ) : null;
+
+  const rangeWarningValues = currentStageBO ? getRangeValues(
+    currentStageBO,
+    fieldData.dataElement.id
+  ) : null;
+
+  // const composeValidators =
+  //   (...validators) =>
+  //   (value) =>
+  //     validators.reduce(
+  //       (error, validator) => error || validator(value),
+  //       undefined
+  //     );
+  
   const composeValidators =
-    (...validators) =>
-    (value) =>
-      validators.reduce(
+  (...validators) =>
+  (value) => {
+    const validationError = validators
+      .filter(Boolean)
+      .reduce(
         (error, validator) => error || validator(value),
         undefined
       );
+
+    if (validationError) {
+      return validationError;
+    }
+
+    if (rangeErrorValues) {
+      return rangeValidator(rangeErrorValues)(value);
+    }
+
+    return undefined;
+  };
 
   const [fieldStructure, setFieldStructure] = useState(null);
   const [validationResult, setValidationResult] = useState(null);
@@ -3153,11 +3214,12 @@ if (isNaN(hba1cValue) || hba1cValue <= 0) {
         (stage) => stage.name === currentstagename
       );
       if (currentStage) {
-        const rangeValues = getRangeValues(
-          currentStage,
-          fieldData.dataElement.id
-        );
-
+        // const rangeValues = getRangeValues(
+        //   currentStage,
+        //   fieldData.dataElement.id
+        // );
+        const rangeValues = rangeWarningValues
+        
         if (rangeValues) {
           const keyName = getKeyByValue(
             customfieldobj,
@@ -3766,7 +3828,7 @@ if (isNaN(hba1cValue) || hba1cValue <= 0) {
                   validate={composeValidators(
                     required,
                     mustBeNumber,
-                    minValue(0)
+                    !rangeWarningValues && !rangeErrorValues && minValue(0)
                   )}
                   parse={(value) => {
                     if (value && typeof value === "string") {
@@ -3822,6 +3884,7 @@ if (isNaN(hba1cValue) || hba1cValue <= 0) {
               type={"number"}
               component={InputFieldFF}
               key={fieldData.dataElement.id}
+              //key={`${fieldData.dataElement.id}-${rangeValues?.lowRange}-${rangeValues?.highRange}`}
               required={
                 fieldData.compulsory && validationResult.hideShow == true
                   ? true
@@ -3833,13 +3896,7 @@ if (isNaN(hba1cValue) || hba1cValue <= 0) {
                   ): composeValidators(
                 required,
                 mustBeNumber,
-                minValue(
-                  fieldData.dataElement.id != customfieldobj.durationInCDIC &&
-                    fieldData.dataElement.id !=
-                      customfieldobj.durationOfDiabetes
-                    ? 0
-                    : 0
-                )
+                !rangeWarningValues && !rangeErrorValues && minValue(0)
               )}
               value=""
               className={customClassName}
