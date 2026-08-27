@@ -73,6 +73,9 @@ if (window.cordova) {
     "deviceready",
     () => {
       startApp();
+      if(window?.cordova?.InAppBrowser){
+        window.open = window.cordova.InAppBrowser.open;
+      }
       //alert(window.QRScanner)
 
 
