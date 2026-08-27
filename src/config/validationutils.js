@@ -1438,6 +1438,71 @@ export const getRangeErrorValues = (currentStage, dataElementId) => {
     }
 };
 
+export const getAttributeRangeValues = (programData, attributeId) => {
+
+    const attributeObj = programData.programTrackedEntityAttributes.find(element => element.trackedEntityAttribute.id === attributeId);
+
+    if (attributeObj) {
+     
+        const rangeEnabled = attributeObj.trackedEntityAttribute.attributeValues.find(attr => attr.attribute.name === 'rangeEnabled' && attr.value === 'true');
+        
+        if (rangeEnabled) {
+        
+            const lowRangeAttr = attributeObj.trackedEntityAttribute.attributeValues.find(attr => attr.attribute.name === 'lowRange');
+            const highRangeAttr = attributeObj.trackedEntityAttribute.attributeValues.find(attr => attr.attribute.name === 'highRange');
+            const rangeValidationAttr = attributeObj.trackedEntityAttribute.attributeValues.find(attr => attr.attribute.name === 'rangeValidation');
+
+         
+            if (lowRangeAttr && highRangeAttr && (!rangeValidationAttr || (rangeValidationAttr && rangeValidationAttr.value == "warning"))) {
+                const lowRange = parseFloat(lowRangeAttr.value);
+                const highRange = parseFloat(highRangeAttr.value);
+                return { lowRange, highRange };
+            } else {
+                console.warn('Low range or high range attribute not found.');
+                return null;
+            }
+        } else {
+            console.warn('Range enabled attribute is not set to true.');
+            return null;
+        }
+    } else {
+        console.warn('Data element not found.');
+        return null;
+    }
+};
+
+export const getAttributeRangeErrorValues = (programData, attributeId) => {
+
+    const attributeObj = programData.programTrackedEntityAttributes.find(element => element.trackedEntityAttribute.id === attributeId);
+
+    if (attributeObj) {
+     
+        const rangeEnabled = attributeObj.trackedEntityAttribute.attributeValues.find(attr => attr.attribute.name === 'rangeEnabled' && attr.value === 'true');
+        
+        if (rangeEnabled) {
+        
+            const lowRangeAttr = attributeObj.trackedEntityAttribute.attributeValues.find(attr => attr.attribute.name === 'lowRange');
+            const highRangeAttr = attributeObj.trackedEntityAttribute.attributeValues.find(attr => attr.attribute.name === 'highRange');
+            const rangeValidationAttr = attributeObj.trackedEntityAttribute.attributeValues.find(attr => attr.attribute.name === 'rangeValidation');
+
+         
+            if (lowRangeAttr && highRangeAttr && rangeValidationAttr && rangeValidationAttr.value == "prevent") {
+                const lowRange = parseFloat(lowRangeAttr.value);
+                const highRange = parseFloat(highRangeAttr.value);
+                return { lowRange, highRange };
+            } else {
+                console.warn('Low range or high range attribute not found.');
+                return null;
+            }
+        } else {
+            console.warn('Range enabled attribute is not set to true.');
+            return null;
+        }
+    } else {
+        console.warn('Data element not found.');
+        return null;
+    }
+};
 /**
  * Gets the cookie configuration from appConfign based on the locale.
  * @returns {Object} - The login configuration.

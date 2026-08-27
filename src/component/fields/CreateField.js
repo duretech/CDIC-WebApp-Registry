@@ -84,6 +84,8 @@ import {
   checkregistartiondate,
   maskText,
   getPhonecodevalidations,
+  getAttributeRangeValues,
+  getAttributeRangeErrorValues
 } from "../../config/validationutils";
 import imgUrl from "../../assets/images/imageUrl";
 import { Delete } from "@material-ui/icons";
@@ -92,7 +94,7 @@ import EtDatePicker from "mui-ethiopian-datepicker";
 import { EthiopianDate } from "mui-ethiopian-datepicker";
 import { convertToGC, toEthiopianDateString } from "gc-to-ethiopian-calendar";
 import { EtLocalizationProvider } from "mui-ethiopian-datepicker";
-
+import { toast } from "react-toastify";
 const { Form, Field, FormSpy } = ReactFinalForm;
 
 const ValidatorComponent = (fieldId, attribute, values, form, rules, field) => {
@@ -2841,13 +2843,70 @@ function IntegerConfig(props) {
 
   const errorCheck = (value) => (value ? findError(value) : undefined);
 
+  const rangeValidator = (rangeValues) => (value) => {
+    if (!rangeValues) {
+      return undefined;
+    }
+
+    if (value === undefined || value === null || value === "") {
+      return undefined;
+    }
+
+    const numericValue = Number(value);
+
+    if (Number.isNaN(numericValue)) {
+      return undefined;
+    }
+
+    console.log("numericValue ",numericValue,value)
+    if (
+      numericValue < rangeValues.lowRange ||
+      numericValue > rangeValues.highRange
+    ) {
+      return numericValue < rangeValues.lowRange ? `${t("The value")} ${value} ${t("falls below the lower limit of")} ${rangeValues.lowRange}.` : `${t("The value")} ${value} ${t("exceeds the upper limit of")} ${rangeValues.highRange}.`
+    }
+
+    return undefined;
+  };
+
+  const rangeErrorValues = programData ? getAttributeRangeErrorValues(
+      programData,
+      fieldData.trackedEntityAttribute.id
+    ) : null;
+  
+    const rangeWarningValues = programData ? getAttributeRangeValues(
+      programData,
+      fieldData.trackedEntityAttribute.id
+    ) : null;
+
+  // const composeValidators =
+  //   (...validators) =>
+  //   (value) =>
+  //     validators.reduce(
+  //       (error, validator) => error || validator(value),
+  //       undefined
+  //     );
+
   const composeValidators =
-    (...validators) =>
-    (value) =>
-      validators.reduce(
+  (...validators) =>
+  (value) => {
+    const validationError = validators
+      .filter(Boolean)
+      .reduce(
         (error, validator) => error || validator(value),
         undefined
       );
+
+    if (validationError) {
+      return validationError;
+    }
+
+    if (rangeErrorValues) {
+      return rangeValidator(rangeErrorValues)(value);
+    }
+
+    return undefined;
+  };
 
   const [fieldStructure, setFieldStructure] = useState(null);
   const [validationResult, setValidationResult] = useState(null);
@@ -3032,6 +3091,149 @@ function IntegerConfig(props) {
         } catch (e) {}
       }
 
+      /*range warning start*/
+      try{
+        const rangeValues = rangeWarningValues
+        if (rangeValues) {
+                  const keyName = getKeyByValue(
+                    customfieldobj,
+                    fieldData.trackedEntityAttribute.id
+                  );
+                  const element = document.getElementById(fieldData.trackedEntityAttribute.id);
+                  const field_value = values[customfieldobj[keyName]];
+        
+                  const showWarningToast = (value, rangeValues, t) => {
+                    toast.warn(
+                      `${t("The value")} ${value} ${t("falls below the lower limit of")} ${rangeValues.lowRange}.`,
+                      {
+                        toastId: "lowRangeWarning",
+                        position: "top-center", // you can change to "bottom-left" etc.
+                        autoClose: 2500, // auto close after 5 sec
+                        hideProgressBar: false,
+                        closeOnClick: true,
+                        pauseOnHover: true,
+                        draggable: true,
+                        progress: undefined,
+                      }
+                    );
+                  };
+        
+                   const showupperWarningToast = (value, rangeValues, t) => {
+                    toast.warn(
+                      `${t("The value")} ${value} ${t("exceeds the upper limit of")} ${rangeValues.highRange}.`,
+                      {
+                        toastId: "highRangeWarning",
+                        position: "top-center", // you can change to "bottom-left" etc.
+                        autoClose: 2500, // auto close after 5 sec
+                        hideProgressBar: false,
+                        closeOnClick: true,
+                        pauseOnHover: true,
+                        draggable: true,
+                        progress: undefined,
+                      }
+                    );
+                  };
+                  function showFieldError(element, message) {
+                    let errorEl = element.nextElementSibling;
+        
+                    if (!errorEl || !errorEl.classList.contains("field-validation-msg")) {
+                      errorEl = document.createElement("span");
+                      errorEl.className = "field-validation-msg";
+                      element.insertAdjacentElement("afterend", errorEl);
+                    }
+        
+                    // Force the flex parent to wrap vertically
+                    if (element.parentNode) {
+                      element.parentNode.style.flexDirection = "column";
+                      element.parentNode.style.alignItems = "flex-start";
+                    }
+        
+                    //errorEl.textContent = message;
+                    errorEl.innerHTML = `
+                      <span style="display: inline-flex; align-items: center; gap: 4px; color:#d97706 !important">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" 
+                          fill="#fff" stroke="#d97706" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="fill:#fff !important">
+                          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                          <line x1="12" y1="9" x2="12" y2="13"/>
+                          <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                        ${message}
+                      </span>
+                    `;
+                    errorEl.style.cssText = `
+                      display: block;
+                      width: 100%;
+                      margin-top: 4px;
+                      font-size: 0.85rem;
+                      font-weight: 500;
+                      color: #d97706 !important;
+                    `;
+                  }
+        
+                  function clearFieldError(element) {
+                    const errorEl = element.nextElementSibling;
+                    if (errorEl && errorEl.classList.contains("field-validation-msg")) {
+                      errorEl.style.display = "none";
+                      errorEl.textContent = "";
+        
+                      // Restore parent flex direction
+                      if (element.parentNode) {
+                        element.parentNode.style.flexDirection = "";
+                        element.parentNode.style.alignItems = "";
+                      }
+                    }
+                  }
+                  const handleInputChange = (event) => {
+                    const { id, value } = event.target;
+        
+                    if (id === fieldData.trackedEntityAttribute.id) {
+                      if (value !== null && value !== undefined && value !== "") {
+                        if (value < rangeValues.lowRange) {
+                          showFieldError(
+                            event.target,
+                            `${t("The value")} ${value} ${t("falls below the lower limit of")} ${rangeValues.lowRange}.`
+                          );
+                        } else if (value > rangeValues.highRange) {
+                          showFieldError(
+                            event.target,
+                            `${t("The value")} ${value} ${t("exceeds the upper limit of")} ${rangeValues.highRange}.`
+                          );
+                        } else {
+                          // Value is within range — clear any existing message
+                          clearFieldError(event.target);
+                        }
+                      } else {
+                        // Empty value — clear error
+                        clearFieldError(event.target);
+                      }
+                    }
+                  };
+        
+                  // if (element) {
+                  //   element.addEventListener("focusout", handleInputChange);
+                  // }
+                  //  if (element) {
+                  //   element.addEventListener("input", handleInputChange);
+                  // }
+                  function debounce(func, delay) {
+                    let timer;
+                    return function (...args) {
+                      clearTimeout(timer);
+                      timer = setTimeout(() => func.apply(this, args), delay);
+                    };
+                  }
+        
+        
+                  const debouncedHandleInputChange = debounce(handleInputChange, 800); // 800ms delay
+        
+                  if (element) {
+                    element.addEventListener("input", debouncedHandleInputChange);
+                  }
+        
+                  //
+                }
+      }catch(e){ console.log(e) }
+      /*range warning end*/
       //----------------------------------------------------------------------------//
       if (fieldData.trackedEntityAttribute.id == "xOIphl6fxg8") {
         customProps = {
@@ -3066,7 +3268,7 @@ function IntegerConfig(props) {
                   composeValidators(
                     required,
                     mustBeNumber,
-                    minValue(0),
+                    !rangeWarningValues && !rangeErrorValues && minValue(0),
                     errorCheck
                   )
                 : (programZambia &&
@@ -3086,7 +3288,7 @@ function IntegerConfig(props) {
                 : composeValidators(
                     required,
                     mustBeNumber,
-                    minValue(1),
+                    !rangeWarningValues && !rangeErrorValues && minValue(1),
                     errorCheck
                   )
             }
