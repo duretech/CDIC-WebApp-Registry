@@ -9731,7 +9731,7 @@ const handleSaveTemplate = async () => {
                           <></>
                         )}
 
-                        {/* <Grid item xs={12} sm={6} md={6} lg={3}> */}
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
                         {section.name != "Medical Therapy" &&
                           section.dataElements.map((de) => {
                             return stage.programStageDataElements.map(
@@ -9990,7 +9990,7 @@ const handleSaveTemplate = async () => {
                     </> : <></>
                  */}
 
-                        {/* </Grid> */}
+                        </Grid>
                       </Grid>
                     )}
                   </div>
