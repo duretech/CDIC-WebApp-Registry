@@ -2390,7 +2390,7 @@ useEffect(() => {
         const deId = getDataElementIdByAttribute(de, "BMIFlag");
         const wtId = getDataElementIdByAttribute(de, "WeightForBMI");
         const htId = getDataElementIdByAttribute(de, "HeightForBMI");
-
+        //const hideFieldAttr = getDataElementIdByAttribute(de, "hideField");
         if (deId !== null) {
           setbmiID(deId);
           tempobj = { ...tempobj, ["bmiID"]: deId };
@@ -2423,6 +2423,20 @@ useEffect(() => {
         if (fieldname) {
           if (fieldname.trim() == "Occupation") {
             tempobj = { ...tempobj, ["occupationId"]: de.dataElement.id };
+          }
+          try{
+            if (fieldname?.trim()?.toLowerCase()?.includes("unique visit id")) {
+              tempobj = { ...tempobj, [de?.dataElement?.id+"_visitId"]: de.dataElement.id };
+              
+                if(!tempobj.hasOwnProperty("visitIds")){
+                    tempobj["visitIds"] = []
+                }
+                tempobj["visitIds"].push(de?.dataElement?.id)
+            }
+          }catch(e){console.log(e)}
+          
+          if(fieldname.trim() == "Medication Unique Visit ID"){
+            tempobj = { ...tempobj, ["medicationVisitId"]: de.dataElement.id };
           }
           //  if (fieldname.trim() == "Monthly income") {
           //   setMonthlyIncomeId(de.dataElement.id);
@@ -21801,7 +21815,18 @@ function hydrateRadFromTemplate(template,values) {
         // ];
       }
     }
-
+    try{
+      if(activeCaseDetails.data?.redirectionTrue && customfieldobj?.hasOwnProperty("visitIds")){
+          //console.log("followupservice",followupServices)
+          if (followupServices.length === 0) {
+              customfieldobj.visitIds.forEach((ele) => {
+                  if (Object.prototype.hasOwnProperty.call(updatedFormData, ele)) {
+                      delete updatedFormData[ele];
+                  }
+              });
+          }
+      }
+    }catch(e){console.log(e)}
     const activeCaseFormData1 = {
       formFormat: updatedFormData, //valueForFormInput,
       dhisFormat: null, //

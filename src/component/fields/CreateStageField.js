@@ -81,7 +81,8 @@ import {
   getGlucoseSettings,
   getBMICategory,
   getBMIZScoreCategory,
-  getRangeErrorValues
+  getRangeErrorValues,
+  getDataElementIdByAttribute
 } from "../../config/validationutils";
 import swal from "sweetalert";
 import Swal from "sweetalert2"
@@ -248,6 +249,9 @@ function InputFieldConfig(props) {
   let orgid = props.programorgid;
   let ismaskable = props.ismaskable;
   let formref = props.formref;
+  const activeCaseDetails = props.activeCaseDetails
+  const hideFieldAttr = getDataElementIdByAttribute(fieldData, "hideField");
+  
   const required = (value) =>
     fieldData.compulsory && validationResult.hideShow == true
       ? value
@@ -734,6 +738,24 @@ function InputFieldConfig(props) {
       if (fieldValue && ismaskable) {
         displayValue = maskText(fieldValue);
       }
+      try{
+        if(customfieldobj[fieldData.dataElement.id+"_visitId"] && fieldData.dataElement.id == customfieldobj[fieldData.dataElement.id+"_visitId"]){
+            const visitIds = customfieldobj?.["visitIds"] || [];
+            const currentVisitIdKey = fieldData.dataElement.id;
+            // 1. If current field already has a value, don't change it
+            if (!values?.[currentVisitIdKey]) {
+              // Find an existing visit ID from another stage
+              const existingVisitIdKey = visitIds.find(
+                (visitId) => values?.[visitId]
+              );
+              // Reuse existing UUID or generate new one
+              values[currentVisitIdKey] =
+                existingVisitIdKey
+                  ? values[existingVisitIdKey]
+                  : crypto.randomUUID();
+            }
+        }
+      }catch(e){ console.log(e) }
       if (fieldType == "text") {
         if (APP_LOCALE === "CC006") {
           if (
@@ -861,7 +883,7 @@ function InputFieldConfig(props) {
             xs={12}
             sm={12}
             md={12}
-            className={validationResult.hideShow == true ? "" : "hide"}
+            className={validationResult.hideShow == true  && !hideFieldAttr ? "" : "hide"}
           >
             <Field name="forceRenderField_" component="input" type="hidden" />
             <Field
@@ -6759,7 +6781,7 @@ function ImageFieldConfig(props) {
               }
           }
         }
-        console.log("fieldData.dataElement.description ",fieldData.dataElement.description)
+        //console.log("fieldData.dataElement.description ",fieldData.dataElement.description)
         if (
           fieldData.dataElement.description ==
           "Continuous Glucose Monitoring Chart"
@@ -7490,6 +7512,8 @@ function CreateField(props) {
                                     userBO={userBO}
                                     programData={programData}
                                     formref={formref}
+                                    activeCaseFormData={activeCaseFormData}
+                                    activeCaseDetails={activeCaseDetails}
                                 />
 
             case 'IMAGE':

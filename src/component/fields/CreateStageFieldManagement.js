@@ -53,7 +53,7 @@ import { apiServices } from "../../services/apiServices";
 import { useTranslation } from 'react-i18next';
 import moment from "moment";
 import { APP_LOCALE } from '../../../src/assets/data/config.js';
-import { getDateFormat, getKeyByValue, getAttributeValue, dynamiccalculateBMI, checkFieldCondition_dhis_, getRangeValues, maskText } from '../../config/validationutils';
+import { getDateFormat, getKeyByValue, getAttributeValue, dynamiccalculateBMI, checkFieldCondition_dhis_, getRangeValues, maskText, getDataElementIdByAttribute } from '../../config/validationutils';
 import swal from 'sweetalert';
 import { format } from 'date-fns';
 import { useConfig } from '../../hooks/useConfig';
@@ -185,6 +185,9 @@ function InputFieldConfig(props) {
     let OUJSON = props.OUJSON.organisationUnits
     let orgid = props.programorgid
     let ismaskable = props.ismaskable;
+    const activeCaseDetails = props.activeCaseDetails
+    const hideFieldAttr = getDataElementIdByAttribute(fieldData, "hideField");
+      
     const required = value => (fieldData.compulsory && validationResult.hideShow == true ? value ? undefined : t('Required') : undefined)
     // const scriptCheck = value => (value ? value.match(/<[^>]*>/g) != null ? t('Incorrect expression "< or >" added as input') : undefined : undefined)
     const scriptCheck = value => {
@@ -625,6 +628,24 @@ function InputFieldConfig(props) {
                 displayValue = maskText(fieldValue);
 
             }
+            try{
+                if(customfieldobj[fieldData.dataElement.id+"_visitId"] && fieldData.dataElement.id == customfieldobj[fieldData.dataElement.id+"_visitId"]){
+                    const visitIds = customfieldobj?.["visitIds"] || [];
+                    const currentVisitIdKey = fieldData.dataElement.id;
+                    // 1. If current field already has a value, don't change it
+                    if (!values?.[currentVisitIdKey]) {
+                    // 2. Find an existing visit ID from another stage
+                    const existingVisitIdKey = visitIds.find(
+                        (visitId) => values?.[visitId]
+                    );
+                    // 3. Reuse existing UUID or generate new one
+                    values[currentVisitIdKey] =
+                        existingVisitIdKey
+                        ? values[existingVisitIdKey]
+                        : crypto.randomUUID();
+                    }
+                }
+            }catch(e){ console.log(e) }
             if (fieldType == "text") {
                 // Validation to hide/show other medication field if Other Medications is selected in the type of medication field
                 if (selectedOptionMed?.type != "Others" && fieldData.dataElement.id == customfieldobj.otherMedications) {
@@ -724,7 +745,7 @@ function InputFieldConfig(props) {
                 setFieldStructure(
                     
                     // <Grid item xs={12} sm={fullWidthIds.includes(fieldData.dataElement.id) ? 12 : 2} md={fullWidthIds.includes(fieldData.dataElement.id) ? 12 : 2} className={validationResult.hideShow ? '' : 'hide'}></Grid>
-                    <div sm={fullWidthIds.includes(fieldData.dataElement.id) ? 12 : 2} md={fullWidthIds.includes(fieldData.dataElement.id) ? 12 : 2} className={validationResult.hideShow ? '' : 'hide'}>
+                    <div sm={fullWidthIds.includes(fieldData.dataElement.id) ? 12 : 2} md={fullWidthIds.includes(fieldData.dataElement.id) ? 12 : 2} className={validationResult.hideShow && !hideFieldAttr? '' : 'hide'}>
                         <Field
                             name={fieldData.dataElement.id}
                             label={getTranslatedLabels(fieldData.dataElement)}
@@ -4105,6 +4126,8 @@ function CreateStageFieldManagement(props) {
                                     customClassName={customClassName}
                                     Configuration={Configuration}
                                     ismaskable={ismaskable}
+                                    activeCaseFormData={activeCaseFormData}
+                                    activeCaseDetails={props.activeCaseDetails}
                                 />
 
             case 'IMAGE':

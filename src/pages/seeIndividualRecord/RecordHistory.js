@@ -346,6 +346,12 @@ function RecordHistory(props) {
               return null;
             }
         }
+        try{
+            if(filterFieldData[0]?.dataElement?.description?.toLowerCase()?.includes("unique visit id")){
+                return null;
+            }
+        }catch(e){ console.log(e) }
+        
           // Condition to exclude 'type of medication' variable from the record history
           if(filterFieldData[0]?.dataElement.id!= customfieldobj.typeOfMedicationHistory &&
             filterFieldData[0]?.dataElement.id!=customfieldobj.typeOfMedication
