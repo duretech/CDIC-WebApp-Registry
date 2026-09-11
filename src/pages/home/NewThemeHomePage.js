@@ -3039,10 +3039,10 @@ function NewThemeHomePage(props) {
                                       thickness={5}
                                       style={{ color: "#fff", marginRight: "8px" }}
                                     />
-                                    Exporting...
+                                    {t("Exporting...")}
                                   </>
                                 ) : (
-                                  "Export"
+                                  t("Export")
                                 )}
                               </button>
                               <FilterIcon
@@ -4244,7 +4244,7 @@ function NewThemeHomePage(props) {
                             {t("T1D ANALYTICAL DASHBOARD OVERVIEW")}
                           </h4>
                            <div className="dashboard-header-actions pdf-exclude">
-
+                            {APP_LOCALE == "PRODUCT" && 
                             <button
                               type="button"
                               //className="pdf-exclude dashboard-export-btn"
@@ -4259,12 +4259,13 @@ function NewThemeHomePage(props) {
                                     thickness={5}
                                     style={{ color: "#fff", marginRight: "8px" }}
                                   />
-                                  Exporting...
+                                  {t("Exporting...")}
                                 </>
                               ) : (
-                                "Export"
+                                t("Export")
                               )}
                             </button>
+                            }
                             <FilterIcon
                               style={{ cursor: "pointer" }}
                               onClick={openFilter}
