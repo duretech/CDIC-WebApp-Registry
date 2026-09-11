@@ -355,6 +355,7 @@ const Appointments = () => {
                             moreLinkContent={(arg) =>
                                 `+${arg.num} ${t('more')}`
                             }
+                            locale={localStorage.getItem("locale")}
                             height="auto"
                             contentHeight="auto"
                             eventDisplay="block"
