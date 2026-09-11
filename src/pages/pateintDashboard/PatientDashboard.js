@@ -45,6 +45,7 @@ import PouchDB from 'pouchdb';
 import CalendarTodayIcon from "@material-ui/icons/CalendarToday";
 import AccessTimeIcon from "@material-ui/icons/AccessTime";
 import { useTranslation, Trans } from "react-i18next";
+import { APP_LOCALE } from "../../assets/data/config.js";
 
 
 function PatientDashboard(props) {
@@ -611,7 +612,7 @@ function PatientDashboard(props) {
                         <AttachMoneyIcon></AttachMoneyIcon>
                         <p className="mt-15px mx-4px">{t("HOUSEHOLD INCOME")}: {t(patientsData?.Household_Income)}</p>
                       </div>)}
-                      {!isDrop && (<div className="profile-badge">
+                      {!isDrop && APP_LOCALE != "PERU" && (<div className="profile-badge">
                         <MonitorHeartIcon></MonitorHeartIcon>{" "}
                         <p className="mt-15px mx-4px">{t("PARENT MORTALITY")}: {t(patientsData?.Parent_Mortality)}</p>
                       </div>)}
