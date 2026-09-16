@@ -1098,7 +1098,7 @@ const imageRef = useRef();
 
             <Grid item xs={11} sm={11} md={11} lg={11} className="headertext">
               <p style={{ textAlign: "center" }} className="headingText">
-                {hospitalName || ""}
+                {t(hospitalName) || ""}
                 {hospitalAddress || ""}
               </p>
             </Grid>
@@ -1106,11 +1106,11 @@ const imageRef = useRef();
         </Grid>
 
         <div className="presriptionform" style={{ padding: "30px" }}>
-          <h3 className="notetext">Prescription Note</h3>
+          <h3 className="notetext">{t("Prescription Note")}</h3>
 
           <Grid container spacing={1} item xs={12}>
             <Grid item xs={9} className="d-flex justify-content-end">
-              <label className="datetext">Date</label>
+              <label className="datetext">{t("Date")}</label>
             </Grid>
             <Grid item xs={2} className="prestextfield" style={{ marginLeft: "15px" }}>
               <TextField
@@ -1136,7 +1136,7 @@ const imageRef = useRef();
             className="presinputfields mt-30px"
           >
             <Grid item xs={2} sm={2} lg={2} className="prescdate d-contents">
-              <label className="datetext">Patient's Name</label>
+              <label className="datetext">{t("Patient's Name")}</label>
             </Grid>
             <Grid item xs={10} sm={10} lg={10} className="prestextfield pl-10px">
               <TextField
@@ -1163,7 +1163,7 @@ const imageRef = useRef();
             className="presinputfields mt-30px"
           >
             <Grid item xs={1} sm={1} md={1} lg={1} className="prescdate">
-              <label className="datetext">Age</label>
+              <label className="datetext">{t("Age")}</label>
             </Grid>
             <Grid item xs={1} sm={1} md={1} lg={1} className="prestextfield">
               <TextField
@@ -1182,7 +1182,7 @@ const imageRef = useRef();
 
             <Grid item xs={1} sm={1} md={1} lg={1} className="prescdate ">
               <label style={{ marginLeft: "25px" }}>
-                Gender
+                {("Gender")}
               </label>
             </Grid>
             <Grid item xs={1} sm={1} md={1} lg={1} className="prestextfield">
@@ -1195,13 +1195,13 @@ const imageRef = useRef();
                   },
                 }}
                 variant="standard"
-                value={obj.gender}
+                value={t(obj.gender)}
               />
             </Grid>
 
             <Grid item xs={1} sm={1} md={1} lg={1} className="prescdate ">
               <label style={{ marginLeft: "25px" }}>
-                DOB
+                {t("DOB")}
               </label>
             </Grid>
             <Grid item xs={1} sm={1} md={1} lg={1} className="prestextfield">
@@ -1228,7 +1228,7 @@ const imageRef = useRef();
             className="presinputfields mt-30px"
           >
             <Grid item xs={1} sm={1} md={1} lg={1} className="prescdate">
-              <label className="datetext">Address</label>
+              <label className="datetext">{t("Address")}</label>
             </Grid>
             <Grid item xs={11} sm={11} md={11} lg={11} className="prestextfield">
               <TextField
@@ -1313,7 +1313,7 @@ const imageRef = useRef();
               {structure.length > 0 ? (
                 <Grid>{structure}</Grid>
               ) : (
-                <div>No stage data found</div>
+                <div>{t("No stage data found")}</div>
               )}
             </Grid>
           ) : (
@@ -1366,7 +1366,7 @@ const imageRef = useRef();
 
           <div>
             <h3 className="insulintext">
-              Investigations
+              {t("Investigations")}
             </h3>
             {/* <Box display="flex" gap={2} mt={2} className="tables-wrapper"> */}
               {/* Lab Tests Table */}
@@ -1442,7 +1442,7 @@ const imageRef = useRef();
                   <TableHead>
                     <TableRow>
                       <TableCell align="center" sx={{ fontWeight: "bold", bgcolor: "#e0f7fa" }}>
-                        Lab Tests
+                        {t("Lab Tests")}
                       </TableCell>
                     </TableRow>
                   </TableHead>
@@ -1461,7 +1461,7 @@ const imageRef = useRef();
                         <TableRow key={row.id}>
                           {row.selectedTest?.value && (
                             <TableCell align="center" sx={{ py: 1, borderRadius: 1, bgcolor: "#f5f5f5" }}>
-                              <div className="test-info">{row.selectedTest?.label}</div>
+                              <div className="test-info">{t(row.selectedTest?.label)}</div>
                             </TableCell>
                           )}
                         </TableRow>
@@ -1471,7 +1471,7 @@ const imageRef = useRef();
                         <TableRow key={row.id}>
                           {row.selectedTest?.value && (
                             <TableCell align="center" sx={{ py: 1, borderRadius: 1, bgcolor: "#f5f5f5" }}>
-                              <div className="test-info">{row.selectedTest?.label}</div>
+                              <div className="test-info">{t(row.selectedTest?.label)}</div>
                             </TableCell>
                           )}
                         </TableRow>
@@ -1489,7 +1489,7 @@ const imageRef = useRef();
                   <TableHead>
                     <TableRow>
                       <TableCell align="center" sx={{ fontWeight: "bold", bgcolor: "#e1bee7" }}>
-                        Radiology Tests
+                        {t("Radiology Tests")}
                       </TableCell>
                     </TableRow>
                   </TableHead>
@@ -1498,7 +1498,7 @@ const imageRef = useRef();
                       <TableRow key={row.id}>
                         {row.selectedTest?.value && (
                           <TableCell align="center" sx={{ py: 1, borderRadius: 1, bgcolor: "#f5f5f5" }}>
-                            <div className="test-info">{row.selectedTest?.label}</div>
+                            <div className="test-info">{t(row.selectedTest?.label)}</div>
                           </TableCell>
                         )}
                       </TableRow>
@@ -1506,7 +1506,7 @@ const imageRef = useRef();
                       <TableRow key={row.id}>
                         {row.selectedTest?.value && (
                           <TableCell align="center" sx={{ py: 1, borderRadius: 1, bgcolor: "#f5f5f5" }}>
-                            <div className="test-info">{row.selectedTest?.label}</div>
+                            <div className="test-info">{t(row.selectedTest?.label)}</div>
                           </TableCell>
                         )}
                       </TableRow>
@@ -1526,7 +1526,7 @@ const imageRef = useRef();
             style={{ justifyContent: "flex-start" }}
           >
             <Grid item xs={2} sm={2} md={2} lg={2} className="prescdate d-contents">
-              <label className="datetext">Follow Up Date</label>
+              <label className="datetext">{t("Follow Up Date")}</label>
             </Grid>
             <Grid item xs={2} sm={2} md={2} lg={2} className="prestextfield pl-10px">
               <TextField
@@ -1560,7 +1560,7 @@ const imageRef = useRef();
             className="presinputfields mt-30px"
           >
             <Grid item xs={1} sm={1} md={1} lg={1} className="prescdate d-contents">
-              <label className="datetext">Advise</label>
+              <label className="datetext">{t("Advise")}</label>
             </Grid>
             <Grid item xs={11} sm={11} md={11} lg={11} className="prestextfield pl-10px">
               <TextField
@@ -1587,7 +1587,7 @@ const imageRef = useRef();
           >
             <Grid item xs={2} sm={2} md={2} lg={2} className="prestextfield doctorssignfield">
               <TextField id="standard-basic" label="" variant="standard" />
-              <label className="datetext doctorsign mt-10px">Doctor's Signature</label>
+              <label className="datetext doctorsign mt-10px">{t("Doctor's Signature")}</label>
             </Grid>
             {/* <Grid item xs={12} sm={10} md={10} lg={10}></Grid> */}
             {/* <Grid item xs={12} sm={6} md={6} lg={6} className="prescdate">

@@ -4,6 +4,11 @@ import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import imgUrl from "../../assets/images/imageUrl";
 import _, { valuesIn } from "lodash";
 import moment from "moment";
+import "moment/locale/fr";
+import "moment/locale/es";
+import "moment/locale/ar";
+import "moment/locale/hi";
+import "moment/locale/ru";
 import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import { downloadStagePDF } from "../../component/pdfStageWiseUtil";
@@ -82,6 +87,7 @@ function PatientDashboard(props) {
   //   return firstName[0].value + " " + lastName[0].value
   // }
   const { t, i18n } = useTranslation();
+  moment.locale(i18n.language);
   const db = new PouchDB('myDatabase');
 
   const getName = () => {

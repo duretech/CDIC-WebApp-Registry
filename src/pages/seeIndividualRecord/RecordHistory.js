@@ -40,6 +40,11 @@ import {getDateFormat} from '../../config/validationutils'
 import GetInsulinTableDetail from "./GetInsulinTableDetail";
 import { format } from 'date-fns';
 import { array } from "yup";
+import "moment/locale/fr";
+import "moment/locale/es";
+import "moment/locale/ar";
+import "moment/locale/hi";
+import "moment/locale/ru";
 
 const useStyles = makeStyles((theme) => ({
   root: {
@@ -93,7 +98,8 @@ const AccordionDetails = withStyles((theme) => ({
 function RecordHistory(props) {
   const location = useLocation();
   const history = useHistory();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  moment.locale(i18n.language);
   const [expanded, setExpanded] = useState(false);
   const [GroupArr, serGroupArr] = useState([])
   const sessionMetaData = props.programData;

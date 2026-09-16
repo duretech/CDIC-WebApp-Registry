@@ -77,6 +77,50 @@ import { Configuration } from "../../src/assets/data/config";
 // Our route config is just an array of logical "routes"
 // with `path` and `component` props, ordered the same
 // way you'd do inside a `<Switch>`.
+const HelpDocument = () => {
+  const runtime = window.RUNTIME_CONFIG || {};
+  const dynamicBaseUrl =
+    runtime.baseUrl || "https://cdicuat.imonitorplus.com/";
+
+  const locale = localStorage.getItem("locale");
+
+  const defaultUrl = `${dynamicBaseUrl}helpdocs/T1D_USER_MANUAL.pdf`;
+  const localizedUrl = `${dynamicBaseUrl}helpdocs/T1D_USER_MANUAL_${locale}.pdf`;
+
+  const [pdfUrl, setPdfUrl] = React.useState(null);
+
+  React.useEffect(() => {
+    if (!locale) {
+      setPdfUrl(defaultUrl);
+      return;
+    }
+
+    fetch(localizedUrl, { method: "HEAD" })
+      .then((response) => {
+        if (response.ok) {
+          console.log("Localized PDF exists:", localizedUrl);
+          setPdfUrl(localizedUrl);
+        } else {
+          console.log("Localized PDF not found");
+          setPdfUrl(defaultUrl);
+        }
+      })
+      .catch((error) => {
+        console.log("PDF check failed:", error);
+        setPdfUrl(defaultUrl);
+      });
+  }, [locale]);
+
+  console.log("Current pdfUrl:", pdfUrl);
+
+  // Don't show/click ExternalLink until URL is determined
+  if (!pdfUrl) {
+    return null;
+  }
+
+  return <ExternalLink url={pdfUrl} />;
+};
+
 const routes = [
   // {
   //   path: "/layout/selectlanguage",
@@ -375,11 +419,13 @@ const routes = [
     name: "home",
     displayName: "home",
     isExternal: true,
-    component: () => {
-      const runtime = window.RUNTIME_CONFIG || {};
-      const dynamicBaseUrl = runtime.baseUrl;
-      return <ExternalLink url={`${dynamicBaseUrl}helpdocs/T1D_USER_MANUAL.pdf`} />;
-    }
+    // component: () => {
+    //   console.log(localStorage.getItem("locale"))
+    //   const runtime = window.RUNTIME_CONFIG || {};
+    //   const dynamicBaseUrl = runtime.baseUrl || "https://cdicuat.imonitorplus.com/";
+    //   return <ExternalLink url={`${dynamicBaseUrl}helpdocs/T1D_USER_MANUAL.pdf`} />;
+    // }
+    component: HelpDocument,
   },
   {
   path: "/layout/pdfpreview",

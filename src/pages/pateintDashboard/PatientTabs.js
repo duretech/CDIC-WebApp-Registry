@@ -39,6 +39,45 @@ import PouchDB from 'pouchdb';
 
 const db = new PouchDB('myDatabase');
 
+const getTranslatedLabels = (dataElement) => {
+  if (localStorage.getItem("locale") == "en") {
+    let label = dataElement.translations.filter(
+      (tanslation) =>
+        tanslation.property == "NAME" &&
+        tanslation.locale == localStorage.getItem("locale")
+    );
+    if (label.length > 0) {
+      return label[0].value;
+    } else {
+      return dataElement.formName
+        ? dataElement.formName
+        : dataElement.displayName
+        ? dataElement.displayName
+        : dataElement.description;
+    }
+  } else if (dataElement.translations && dataElement.translations.length > 0) {
+    let label = dataElement.translations.filter(
+      (tanslation) =>
+        tanslation.property == "NAME" &&
+        tanslation.locale == localStorage.getItem("locale")
+    );
+    if (label.length > 0) {
+      return label[0].value;
+    } else {
+      return dataElement.formName
+        ? dataElement.formName
+        : dataElement.displayName
+        ? dataElement.displayName
+        : dataElement.description;
+    }
+  }
+  return dataElement.formName
+    ? dataElement.formName
+    : dataElement.displayName
+    ? dataElement.displayName
+    : dataElement.description;
+};
+
 // a custom render function
 function renderEventContent(eventInfo) {
   console.log("eventInfo", eventInfo)
@@ -148,7 +187,7 @@ export default function PatientTabs(userData) {
         attribute: { name: "Lab_Values_Patient_Dashboard" },
       }).value == "true"
     ) {
-      vitalFilterElements.push({ key: de.dataElement.id, displayName: de.dataElement.description })
+      vitalFilterElements.push({ key: de.dataElement.id, displayName: getTranslatedLabels(de.dataElement) })
 
       return de.dataElement
     }

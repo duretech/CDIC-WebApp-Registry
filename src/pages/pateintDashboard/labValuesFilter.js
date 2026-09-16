@@ -34,7 +34,7 @@ function getLatestThreeEntries(events, key) {
 
 
 // Lab filter component
-const LabValuesFilter = ({ labValues, onFilterChange }) => {
+const LabValuesFilter_old = ({ labValues, onFilterChange }) => {
   const [selectedValues, setSelectedValues] = useState([]);
   const { t } = useTranslation()
 
@@ -117,8 +117,102 @@ const filteredLabValues = isDrop
   );
 };
 
+const LabValuesFilter = ({ labValues, onFilterChange }) => {
+  const [selectedKeys, setSelectedKeys] = useState([]);
+  const { t } = useTranslation();
+
+  const handleChange = (event, newValues) => {
+    const keys = newValues.map((v) => v.key);
+
+    setSelectedKeys(keys);
+    onFilterChange(keys);
+  };
+
+  const isDrop = sessionStorage.getItem("userRoles") === "DROP-HCP";
+
+  const filteredLabValues = isDrop
+    ? labValues.filter(
+        (item) =>
+          ![
+            "Glucose values from meter (mean)(mg/dl)",
+            "Pulse(bpm)",
+            "Glycemia(mg/dl)",
+            "Patient Estimated Blood Glucose Range (Minimum)(mg/dl)",
+            "Patient Estimated Blood Glucose Range (Maximum)(mg/dl)",
+            "BMI Z Score",
+          ].includes(item.displayName)
+      )
+    : labValues;
+
+  // Get selected objects from the CURRENT translated labValues
+  const selectedValues = selectedKeys
+    .map((key) => labValues.find((item) => item.key === key))
+    .filter(Boolean);
+
+  return (
+    <Autocomplete
+      multiple
+      options={filteredLabValues}
+      getOptionLabel={(option) => option.displayName || ""}
+      value={selectedValues}
+      isOptionEqualToValue={(option, value) => option.key === value.key}
+      onChange={handleChange}
+      disablePortal
+      PopperProps={{
+        modifiers: [
+          {
+            name: "preventOverflow",
+            enabled: true,
+            options: {
+              boundary: "viewport",
+            },
+          },
+        ],
+      }}
+      sx={{
+        width: "100%",
+        "& .MuiAutocomplete-inputRoot": {
+          minHeight: "48px",
+        },
+      }}
+      renderTags={(value, getTagProps) =>
+        value.map((option, index) => (
+          <Chip
+            key={option.key}
+            label={option.displayName}
+            {...getTagProps({ index })}
+          />
+        ))
+      }
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          variant="outlined"
+          label={t("Filter by Lab Values")}
+          InputLabelProps={{ shrink: true }}
+          sx={{
+            "& .MuiOutlinedInput-root": {
+              paddingTop: { xs: "12px", sm: "8px" },
+              flexWrap: "wrap",
+              alignItems: "flex-start",
+            },
+            "& .MuiInputLabel-root": {
+              padding: "0 4px",
+              top: { xs: "-22px", sm: "-4px" },
+            },
+            "& .MuiInputBase-input": {
+              minWidth: "60px",
+            },
+          }}
+        />
+      )}
+    />
+  );
+};
+
 // Table component for lab values
 const LabValuesTable = ({ selectedLabs, events, labValues, filterObject}) => {
+  const { t } = useTranslation()
   return (
     <div>
       {selectedLabs.map((labKey) => {
@@ -130,7 +224,7 @@ const LabValuesTable = ({ selectedLabs, events, labValues, filterObject}) => {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell style={{ width: "30%", fontWeight: "bold" }}>Lab Test</TableCell>
+                  <TableCell style={{ width: "30%", fontWeight: "bold" }}>{t("Lab Test")}</TableCell>
                   {latestRecords.map((record, index) => (
                     <TableCell key={`${labKey}-${record.date}-${index}`}  style={{ width: "15%", fontWeight: "bold", textAlign: "center" }}>
                       {record.date}
@@ -143,8 +237,8 @@ const LabValuesTable = ({ selectedLabs, events, labValues, filterObject}) => {
                   <TableCell style={{ width: "30%" }}>{labDisplayName}</TableCell>
                   {latestRecords.map((record, index) => {
                      const nextIndex = index + 1;
-                     const prevValue = nextIndex < latestRecords.length ? latestRecords[nextIndex]?.value : 'NA';
-                     const currValue = record.value !== "NA" ? record.value : 'NA';
+                     const prevValue = nextIndex < latestRecords.length ? latestRecords[nextIndex]?.value : t('NA');
+                     const currValue = record.value !== "NA" ? record.value : t('NA');
                  
                      console.log(`prevValue: ${prevValue}, currValue: ${currValue}`);
 
@@ -174,7 +268,7 @@ const LabValuesTable = ({ selectedLabs, events, labValues, filterObject}) => {
 };
 
 // Parent Component
-const LabDashboard = ({ labValues, events, filterObject}) => {
+const LabDashboard = ({ labValues, events, filterObject, language}) => {
     console.log(filterObject, "obj")
   const [selectedLabs, setSelectedLabs] = useState([]);
 

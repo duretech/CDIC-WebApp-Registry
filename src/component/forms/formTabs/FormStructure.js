@@ -704,41 +704,41 @@ useEffect(() => {
   const [labRows, setLabRows] = useState([]);
   const excludevalues = getLabexcludevalues();
   const testOptions_ = [
-    { label: "HDL Cholesterol (mg/dL)", value: "HDL Cholesterol (mg/dL)" },
-    { label: "LDL Cholesterol (mg/dL)", value: "LDL Cholesterol (mg/dL)" },
-    { label: "Total Cholesterol (mg/dL)", value: "Total Cholesterol (mg/dL)" },
-    { label: "Triglyceride (mg/dL)", value: "Triglyceride (mg/dL)" },
-    { label: "TSH", value: "TSH" },
-    { label: "Free T4 (mcg/dL)", value: "Free T4 (mcg/dL)" },
+    { label: t("HDL Cholesterol (mg/dL)"), value: "HDL Cholesterol (mg/dL)" },
+    { label: t("LDL Cholesterol (mg/dL)"), value: "LDL Cholesterol (mg/dL)" },
+    { label: t("Total Cholesterol (mg/dL)"), value: "Total Cholesterol (mg/dL)" },
+    { label: t("Triglyceride (mg/dL)"), value: "Triglyceride (mg/dL)" },
+    { label: t("TSH"), value: "TSH" },
+    { label: t("Free T4 (mcg/dL)"), value: "Free T4 (mcg/dL)" },
     {
-      label: "Thyroid Peroxidase Antibody (IU/mL)",
+      label: t("Thyroid Peroxidase Antibody (IU/mL)"),
       value: "Thyroid Peroxidase Antibody (IU/mL)",
     },
-    { label: "HbA1c (%)", value: "HbA1c (%)" },
-    { label: "Creatinine (mg/dL)", value: "Creatinine (mg/dL)" },
-    { label: "Chest X-Ray", value: "Chest X-Ray" },
+    { label: t("HbA1c (%)"), value: "HbA1c (%)" },
+    { label: t("Creatinine (mg/dL)"), value: "Creatinine (mg/dL)" },
+    { label: t("Chest X-Ray"), value: "Chest X-Ray" },
     {
-      label: "Blood Glucose - Fasting (mg/dL)",
+      label: t("Blood Glucose - Fasting (mg/dL)"),
       value: "Blood Glucose - Fasting (mg/dL)",
     },
     {
-      label: "Blood Glucose - Random (mg/dL)",
+      label: t("Blood Glucose - Random (mg/dL)"),
       value: "Blood Glucose - Random (mg/dL)",
     },
     {
-      label: "Antithyroglobulin Antibody (IU/mL)",
+      label: t("Antithyroglobulin Antibody (IU/mL)"),
       value: "Antithyroglobulin Antibody (IU/mL)",
     },
-    { label: "Urine Creatinine (mg/g)", value: "Urine Creatinine (mg/g)" },
+    { label: t("Urine Creatinine (mg/g)"), value: "Urine Creatinine (mg/g)" },
     {
-      label: "Microalbuminuria Test for Nephropathy (mg/dL)",
+      label: t("Microalbuminuria Test for Nephropathy (mg/dL)"),
       value: "Microalbuminuria Test for Nephropathy (mg/dL)",
     },
     {
-      label: "Complete Blood Count (CBC)",
+      label: t("Complete Blood Count (CBC)"),
       value: "Complete Blood Count (CBC)",
     },
-    { label: "C-Peptide (ng/mL)", value: "C-Peptide (ng/mL)" },
+    { label: t("C-Peptide (ng/mL)"), value: "C-Peptide (ng/mL)" },
   ];
 
   let testOptions = testOptions_;
@@ -761,7 +761,8 @@ useEffect(() => {
     const updatedRows = _.cloneDeep(labRows);
 
     if (selectedOption) {
-      values[id] = selectedOption.label;
+      //values[id] = selectedOption.label;
+      values[id] = selectedOption.value;
       updatedRows[rowIndex].selectedTest = selectedOption;
 
       // Assign a unique labId if not already assigned
@@ -820,6 +821,26 @@ useEffect(() => {
     setLabRows(updatedRows);
   };
 
+  const getSelectedLabOption = (row) => {
+    if (!row?.selectedTest) return null;
+
+    return (
+      testOptions.find(
+        (option) => option.value === row.selectedTest.value
+      ) || row.selectedTest
+    );
+  };
+
+  const getSelectedRadOption = (row) => {
+    if (!row?.selectedTest) return null;
+
+    return (
+      radTestOptions.find(
+        (option) => option.value === row.selectedTest.value
+      ) || row.selectedTest
+    );
+  };
+
   const getAvailableOptions = (currentIndex) => {
     const selectedValues = labRows
       .map((row) => row.selectedTest?.value)
@@ -845,49 +866,49 @@ useEffect(() => {
   //  ]
   const [radRows, setRadRows] = useState([]);
   const radTestOptions = [
-    { label: "Abdominal Ultrasound", value: "Abdominal Ultrasound" },
-    { label: "Pancreatic MRI", value: "Pancreatic MRI" },
-    { label: "Pancreatic CT Scan", value: "Pancreatic CT Scan" },
-    { label: "Thyroid Ultrasound", value: "Thyroid Ultrasound" },
+    { label: t("Abdominal Ultrasound"), value: "Abdominal Ultrasound" },
+    { label: t("Pancreatic MRI"), value: "Pancreatic MRI" },
+    { label: t("Pancreatic CT Scan"), value: "Pancreatic CT Scan" },
+    { label: t("Thyroid Ultrasound"), value: "Thyroid Ultrasound" },
     {
-      label: "Dual-Energy X-ray Absorptiometry (DEXA)",
+      label: t("Dual-Energy X-ray Absorptiometry (DEXA)"),
       value: "Dual-Energy X-ray Absorptiometry (DEXA)",
     },
     {
-      label: "Chest X-ray (For detecting infections)",
+      label: t("Chest X-ray (For detecting infections)"),
       value: "Chest X-ray (For detecting infections)",
     },
     {
-      label: "Doppler Ultrasound (For vascular complications)",
+      label: t("Doppler Ultrasound (For vascular complications)"),
       value: "Doppler Ultrasound (For vascular complications)",
     },
     {
-      label: "Echocardiography (For cardiovascular assessment)",
+      label: t("Echocardiography (For cardiovascular assessment)"),
       value: "Echocardiography (For cardiovascular assessment)",
     },
     {
-      label: "Retinal Optical Coherence Tomography (OCT)",
+      label: t("Retinal Optical Coherence Tomography (OCT)"),
       value: "Retinal Optical Coherence Tomography (OCT)",
     },
     {
-      label: "Fundus Fluorescein Angiography (FFA)",
+      label: t("Fundus Fluorescein Angiography (FFA)"),
       value: "Fundus Fluorescein Angiography (FFA)",
     },
     {
-      label: "Bone Age X-ray (For growth assessment)",
+      label: t("Bone Age X-ray (For growth assessment)"),
       value: "Bone Age X-ray (For growth assessment)",
     },
-    { label: "Kidney Doppler Ultrasound", value: "Kidney Doppler Ultrasound" },
+    { label: t("Kidney Doppler Ultrasound"), value: "Kidney Doppler Ultrasound" },
     {
-      label: "Coronary CT Angiography (For cardiovascular risks)",
+      label: t("Coronary CT Angiography (For cardiovascular risks)"),
       value: "Coronary CT Angiography (For cardiovascular risks)",
     },
     {
-      label: "MRI Brain (For diabetic neuropathy assessment)",
+      label: t("MRI Brain (For diabetic neuropathy assessment)"),
       value: "MRI Brain (For diabetic neuropathy assessment)",
     },
     {
-      label: "Foot X-ray (For diabetic foot complications)",
+      label: t("Foot X-ray (For diabetic foot complications)"),
       value: "Foot X-ray (For diabetic foot complications)",
     },
   ];
@@ -895,7 +916,8 @@ useEffect(() => {
     const updatedRows = _.cloneDeep(radRows);
 
     if (selectedOption) {
-      values[id] = selectedOption.label;
+      //values[id] = selectedOption.label;
+      values[id] = selectedOption.value;
       updatedRows[rowIndex].selectedTest = selectedOption;
 
       // Assign a unique labId if not already assigned
@@ -957,12 +979,14 @@ useEffect(() => {
   const getAvailableOptionsRad = (currentIndex) => {
     const selectedValues = radRows
       .map((row) => row.selectedTest?.value)
-      .filter(Boolean); // Remove null values
+      .filter(Boolean);
+
+    if (!radRows?.[currentIndex]) return radTestOptions;
 
     return radTestOptions.filter(
       (option) =>
-        !selectedValues.includes(option.value) || // Keep options not yet selected
-        radTestOptions[currentIndex].selectedTest?.value === option.value // Keep the current selection
+        !selectedValues.includes(option.value) ||
+        radRows[currentIndex].selectedTest?.value === option.value
     );
   };
 
@@ -7612,7 +7636,8 @@ const handleSaveTemplate = async () => {
                                                     placeholder={t(
                                                       "Select Lab Test..."
                                                     )}
-                                                    value={row.selectedTest}
+                                                    //value={row.selectedTest}
+                                                    value={getSelectedLabOption(row)}
                                                     onChange={(option) =>
                                                       handleSelectChange(
                                                         option,
@@ -7656,7 +7681,8 @@ const handleSaveTemplate = async () => {
                                                     placeholder={t(
                                                       "Select Lab Test..."
                                                     )}
-                                                    value={row.selectedTest}
+                                                    //value={row.selectedTest}
+                                                    value={getSelectedRadOption(row)}
                                                     onChange={(option) =>
                                                       handleSelectChangeRad(
                                                         option,
@@ -9224,7 +9250,8 @@ const handleSaveTemplate = async () => {
                                                   placeholder={t(
                                                     "Select Lab Test..."
                                                   )}
-                                                  value={row.selectedTest}
+                                                  //value={row.selectedTest}
+                                                  value={getSelectedRadOption(row)}
                                                   onChange={(option) =>
                                                     handleSelectChangeRad(
                                                       option,
@@ -9275,7 +9302,8 @@ const handleSaveTemplate = async () => {
                                                   placeholder={t(
                                                     "Select Lab Test..."
                                                   )}
-                                                  value={row.selectedTest}
+                                                  //value={row.selectedTest}
+                                                  value={getSelectedLabOption(row)}
                                                   onChange={(option) =>
                                                     handleSelectChange(
                                                       option,
@@ -9323,7 +9351,8 @@ const handleSaveTemplate = async () => {
                                                   placeholder={t(
                                                     "Select Lab Test..."
                                                   )}
-                                                  value={row.selectedTest}
+                                                  //value={row.selectedTest}
+                                                  value={getSelectedRadOption(row)}
                                                   onChange={(option) =>
                                                     handleSelectChangeRad(
                                                       option,
@@ -21396,12 +21425,26 @@ function hydrateLabFromTemplate(template,values) {
      const next = labFromServer.map((saved, idx) => {
       const existing = byId.get(saved.id) || (prevRows?.[idx] ?? { id: saved.id, selectedTest: null });
       const opts = (typeof getAvailableOptions === "function" ? getAvailableOptions(idx) : []) || [];
-      let option = findOptionForTest(opts, saved.test);
-      if (!option && saved?.test) option = { label: saved.test, value: saved.test }; // optional inject
-       if (option) {
-        values[saved.id] = option.label;
+      // let option = findOptionForTest(opts, saved.test);
+      // if (!option && saved?.test) option = { label: saved.test, value: saved.test }; // optional inject
+      //  if (option) {
+      //   values[saved.id] = option.label;
+      // }
+      // return { ...existing, id: saved.id, selectedTest: option };
+      let option = testOptions_.find(
+        (item) =>
+                item.value === saved?.test ||
+                item.label === saved?.test
+            );
+            if (option) {
+        values[saved.id] = option.value;
       }
-      return { ...existing, id: saved.id, selectedTest: option };
+
+      return {
+        ...existing,
+        id: saved.id,
+        selectedTest: option || null
+      };
     });
     // const usedIds = prevRows.map((row) => row.id);
     //     const availableId = labId.find((id) => !usedIds.includes(id)); // Next available ID
@@ -21440,12 +21483,26 @@ function hydrateRadFromTemplate(template,values) {
     const next = radFromServer.map((saved, idx) => {
       const existing = byId.get(saved.id) || (prevRows?.[idx] ?? { id: saved.id, selectedTest: null });
       const opts = (typeof getRadOptions === "function" ? getAvailableOptionsRad(idx) : []) || [];
-      let option = findOptionForTest(opts, saved.test);
-      if (!option && saved?.test) option = { label: saved.test, value: saved.test }; // optional inject
+      // let option = findOptionForTest(opts, saved.test);
+      // if (!option && saved?.test) option = { label: saved.test, value: saved.test }; // optional inject
+      // if (option) {
+      //   values[saved.id] = option.label;
+      // }
+      // return { ...existing, id: saved.id, selectedTest: option };
+      let option = radTestOptions.find(
+        (item) =>
+          item.value === saved?.test ||
+          item.label === saved?.test
+      );
       if (option) {
-        values[saved.id] = option.label;
+        values[saved.id] = option.value;
       }
-      return { ...existing, id: saved.id, selectedTest: option };
+
+      return {
+        ...existing,
+        id: saved.id,
+        selectedTest: option || null
+      };
     });
      const usedIds = prevRows.map((row) => row.id);
     const availableId = radId.find((id) => !usedIds.includes(id));
