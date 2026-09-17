@@ -111,6 +111,7 @@ import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognitio
 import CameraAltIcon from "@mui/icons-material/CameraAlt";
 import imgUrl from "../../assets/images/imageUrl.js";
 import { toast } from "react-toastify";
+import Icd11Autocomplete from "./Icd11Autocomplete";
 const { Form, Field } = ReactFinalForm;
 
 const ValidatorComponent = (fieldId, attribute, values, form, rules, field) => {
@@ -7367,6 +7368,93 @@ function ImageFieldConfig(props) {
   return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
 }
 
+function Icd11SymptomsFieldConfig(props) {
+  const { t } = useTranslation();
+  let fieldData = props.fieldData;
+  let programRules = props.programRules;
+  let programRulesVariables = props.programRulesVariables;
+  let values = props.values;
+  let dataElementGroup = props.dataElementGroup;
+  let customClassName = props.customClassName;
+  const [validationResult, setValidationResult] = useState(null);
+
+  const required = (value) =>
+    fieldData.compulsory && validationResult && validationResult.hideShow == true
+      ? value
+        ? undefined
+        : t("Required")
+      : undefined;
+
+  const scriptCheck = (value) => {
+    if (value && typeof value === "string") {
+      return value.match(/<[^>]*>|</g) !== null
+        ? t('Incorrect expression "< or >" added as input')
+        : undefined;
+    }
+    return undefined;
+  };
+
+  const composeValidators =
+    (...validators) =>
+    (value) =>
+      validators.reduce(
+        (error, validator) => error || validator(value),
+        undefined
+      );
+
+  useEffect(() => {
+    const nextValidation = Validator(
+      fieldData.dataElement.id,
+      fieldData,
+      values,
+      programRules,
+      programRulesVariables,
+      dataElementGroup
+    );
+    setValidationResult(nextValidation);
+  }, [values]);
+
+  if (validationResult == null) {
+    return null;
+  }
+
+  return (
+    <Grid
+      item
+      xs={12}
+      sm={12}
+      md={12}
+      className={validationResult.hideShow == true ? "" : "hide"}
+    >
+      <Field
+        name={fieldData.dataElement.id}
+        validate={composeValidators(required, scriptCheck)}
+      >
+        {({ input, meta }) => (
+          <>
+            <Icd11Autocomplete
+              id={fieldData.dataElement.id}
+              label={getTranslatedLabels(fieldData.dataElement)}
+              value={input.value || ""}
+              onChange={input.onChange}
+              onBlur={input.onBlur}
+              onFocus={input.onFocus}
+              required={
+                fieldData.compulsory && validationResult.hideShow == true
+              }
+              className={customClassName}
+              delimiter=", "
+            />
+            {meta.touched && meta.error ? (
+              <span className="icd11-field-error">{meta.error}</span>
+            ) : null}
+          </>
+        )}
+      </Field>
+    </Grid>
+  );
+}
+
 function CreateField(props) {
     let fieldData = props.fieldData
     let programRules = props.programRules
@@ -7494,6 +7582,15 @@ function CreateField(props) {
                                     values={values}
                                     customClassName={customClassName}
                                     ismaskable={ismaskable}
+                                />
+                                : (fieldData.dataElement.description || "").trim() == "Additional Symptoms" ?
+                                <Icd11SymptomsFieldConfig
+                                    fieldData={fieldData}
+                                    programRules={programRules}
+                                    programRulesVariables={programRulesVariables}
+                                    values={values}
+                                    dataElementGroup={dataElementGroup}
+                                    customClassName={customClassName}
                                 />
                                 : <InputFieldConfig
                                     fieldData={fieldData}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { connect } from "react-redux";
 import { apiServices } from "../../../services/apiServices";
 import moment from "moment";
@@ -138,6 +138,10 @@ import TabProfileFormSectionDrawer from "./TabProfileFormSectionDrawer.js";
 import Select, { components } from "react-select";
 
 import AsyncSelect from "react-select/async";
+import {
+  searchRxNorm,
+  mapRxNormToSelectOptions,
+} from "../../fields/rxNormSearch";
 import KeyboardDoubleArrowLeftIcon from "@mui/icons-material/KeyboardDoubleArrowLeft";
 import EtDatePicker from "mui-ethiopian-datepicker";
 import { EthiopianDate } from "mui-ethiopian-datepicker";
@@ -994,20 +998,74 @@ useEffect(() => {
   const [rxList, setRxList] = useState([]);
   const [templateList, settemplateList] = useState([]);
   const [savedTemplates, setSavedTemplates] = useState([]); // NEW
+  const rxNormAbortRef = useRef(null);
 // labRows, radRows, templateList, selectedVisit 
-  const fetchOptions = (inputValue, callback) => {
-    if (inputValue.length < 3) {
-      return callback([]); // Do nothing until 3 characters
-    }
+  const fetchMedicationOptions = useCallback(
+    (inputValue, callback) => {
+      const query = (inputValue || "").trim();
+      if (query.length < 2) {
+        return callback([]);
+      }
 
-    setTimeout(() => {
-      const filteredOptions = rxList.filter((option) => {
-        return option.label.toLowerCase().includes(inputValue.toLowerCase());
-      });
-      callback(filteredOptions);
-    }, 500); // Simulating API delay
-  };
-  const debouncedFetchOptions = debounce(fetchOptions, 300);
+      const matchesQuery = (option) =>
+        option &&
+        option.label &&
+        option.label.toLowerCase().includes(query.toLowerCase());
+
+      const localMatches = [];
+      const seenLabels = new Set();
+      const collectLocal = (option) => {
+        const key = option.label.toLowerCase();
+        if (!seenLabels.has(key) && matchesQuery(option)) {
+          seenLabels.add(key);
+          localMatches.push(option);
+        }
+      };
+      (staticOptions || []).forEach(collectLocal);
+      (rxList || []).forEach(collectLocal);
+
+      if (rxNormAbortRef.current) {
+        rxNormAbortRef.current.abort();
+      }
+      const controller = new AbortController();
+      rxNormAbortRef.current = controller;
+
+      searchRxNorm(query, controller.signal)
+        .then((candidates) => {
+          const remoteOptions = mapRxNormToSelectOptions(candidates, seenLabels);
+          callback([...localMatches, ...remoteOptions]);
+        })
+        .catch((err) => {
+          if (err && err.name === "AbortError") {
+            return;
+          }
+          callback([
+            ...localMatches,
+            {
+              value: "__rxnorm_error__",
+              label: "Unable to search RxNorm",
+              isDisabled: true,
+            },
+          ]);
+        });
+    },
+    [rxList]
+  );
+  const debouncedFetchOptions = useMemo(
+    () => debounce(fetchMedicationOptions, 300),
+    [fetchMedicationOptions]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (debouncedFetchOptions.cancel) {
+        debouncedFetchOptions.cancel();
+      }
+      if (rxNormAbortRef.current) {
+        rxNormAbortRef.current.abort();
+      }
+    };
+  }, [debouncedFetchOptions]);
   const [selectedOption, setSelectedOption] = useState(null);
   let staticOptions;
   if (APP_LOCALE == "CC008") {
@@ -1472,6 +1530,23 @@ useEffect(() => {
     ];
   }
 
+  const formatMedicationOptionLabel = (option) => {
+    if (!option) {
+      return "";
+    }
+    if (option.fromRxNorm) {
+      return (
+        <span>
+          {option.label}
+          <span style={{ marginLeft: 6, color: "#7F7F7F", fontSize: 12 }}>
+            RxNorm
+          </span>
+        </span>
+      );
+    }
+    return option.label;
+  };
+
   const loadOptions = useCallback(
     (inputValue, callback) => {
       if (!inputValue.trim()) {
@@ -1481,7 +1556,7 @@ useEffect(() => {
         debouncedFetchOptions(inputValue, callback);
       }
     },
-    [rxList]
+    [debouncedFetchOptions]
   );
 
   // Custom Variable for Ajax list END
@@ -3804,6 +3879,7 @@ if (fieldname.trim() === 'Waist - Hip Ratio') {
       let registrationData = _.isEmpty(trackentityInstanceDetails)
         ? []
         : trackentityInstanceDetails.attributes;
+        console.log(trackentityInstanceDetails,"trackentityInstanceDetails");
       let stageData1 = _.isEmpty(trackentityInstanceDetails)
         ? []
         : trackentityInstanceDetails.enrollments[0].events;
@@ -7308,6 +7384,7 @@ const handleSaveTemplate = async () => {
                                               cacheOptions
                                               defaultOptions={staticOptions} // No options initially
                                               loadOptions={loadOptions}
+                                              formatOptionLabel={formatMedicationOptionLabel}
                                               value={selectedOption}
                                               placeholder={t("Search")}
                                               onChange={(e) => {
@@ -8337,6 +8414,7 @@ const handleSaveTemplate = async () => {
                                         <PakMedicationDropdown
                                         staticOptions={staticOptions}
                                         loadOptions={loadOptions}
+                                        formatOptionLabel={formatMedicationOptionLabel}
                                         t={t}
                                         onSelect={(e) => {
                                           setSelectedOption(e);
@@ -8379,6 +8457,7 @@ const handleSaveTemplate = async () => {
                                         cacheOptions
                                         defaultOptions={staticOptions} // No options initially
                                         loadOptions={loadOptions}
+                                        formatOptionLabel={formatMedicationOptionLabel}
                                         onChange={(e) => {
                                           if (e?.type == "Insulin") {
                                             if (e.typeOfInsulin != "")

@@ -7,6 +7,7 @@ import Swal from "sweetalert";
 const PakMedicationDropdown = ({
   staticOptions,
   loadOptions,
+  formatOptionLabel,
   onSelect, // callback to parent
   t,
 }) => {
@@ -93,6 +94,7 @@ const PakMedicationDropdown = ({
         cacheOptions
         defaultOptions={staticOptions}
         loadOptions={loadOptions}
+        formatOptionLabel={formatOptionLabel}
         onChange={handleChange}
         onInputChange={handleInputChange}
         onBlur={handleBlur}
