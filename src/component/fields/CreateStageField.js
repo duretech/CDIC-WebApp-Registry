@@ -7583,7 +7583,7 @@ function CreateField(props) {
                                     customClassName={customClassName}
                                     ismaskable={ismaskable}
                                 />
-                                : (fieldData.dataElement.description || "").trim() == "Additional Symptoms" ?
+                                : (fieldData.dataElement.description || "").trim() == "Additional Symptoms"  && APP_LOCALE == "PRODUCT"?
                                 <Icd11SymptomsFieldConfig
                                     fieldData={fieldData}
                                     programRules={programRules}
