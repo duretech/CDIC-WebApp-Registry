@@ -5,6 +5,8 @@ import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import _ from "lodash";
 
+import { useTranslation, Trans } from "react-i18next";
+
 const healthThresholds = {
   hba1c: { referenceLower: 3, referenceUpper: 6.5, redLower: 3, redUpper: 14 },
   totalCholesterol: { referenceLower: 125, referenceUpper: 193, redLower: 125, redUpper: 300 },
@@ -20,7 +22,7 @@ const healthThresholds = {
 const HealthMetricIndicator = ({ prevValue, currValue, metric, filterObject }) => {
     //console.log(prevValue, currValue, 'values')
   const [referenceRange, setReferenceRange] = useState({});
-  
+  const { t, i18n } = useTranslation();
   useEffect(() => {
     if (!filterObject || filterObject.length === 0) return;
 
@@ -51,7 +53,7 @@ const HealthMetricIndicator = ({ prevValue, currValue, metric, filterObject }) =
       console.error(`No thresholds found for metric: ${metric}`);
       return {
         arrow: <ArrowForwardIcon style={{ color: "grey", fontSize: 24 }} />,
-        tooltip: "Unknown metric"
+        tooltip: t("Unknown metric")
       };
     }
   
@@ -62,37 +64,37 @@ const HealthMetricIndicator = ({ prevValue, currValue, metric, filterObject }) =
       if (currValue > redUpper) {
         return {
           arrow: <ArrowUpwardIcon style={{ color: "#800000", fontSize: 24 }} />,
-          tooltip: "Critical health alert (dangerously high)"
+          tooltip: t("Critical health alert (dangerously high)")
         };
       }
       if (currValue < redLower) {
         return {
           arrow: <ArrowDownwardIcon style={{ color: "#800000", fontSize: 24 }} />,
-          tooltip: "Critical health alert (dangerously low)"
+          tooltip: t("Critical health alert (dangerously low)")
         };
       }
       if (currValue < referenceLower) {
         return {
           arrow: <ArrowDownwardIcon style={{ color: "red", fontSize: 24 }} />,
-          tooltip: "Below healthy range, needs attention"
+          tooltip: t("Below healthy range, needs attention")
         };
       }
       if (currValue >= referenceLower && currValue <= referenceUpper) {
         return {
           arrow: <ArrowForwardIcon style={{ color: "green", fontSize: 24 }} />,
-          tooltip: "Healthy range"
+          tooltip: t("Healthy range")
         };
       }
       return {
         arrow: <ArrowForwardIcon style={{ color: "grey", fontSize: 24 }} />,
-        tooltip: "First-time reading, needs monitoring"
+        tooltip: t("First-time reading, needs monitoring")
       };
     }
   
     if (prevValue === currValue) {
       return {
         arrow: <ArrowForwardIcon style={{ color: "grey", fontSize: 24 }} />,
-        tooltip: "No change"
+        tooltip: t("No change")
       };
     }
   
@@ -104,14 +106,14 @@ const HealthMetricIndicator = ({ prevValue, currValue, metric, filterObject }) =
     if (currValue > redUpper) {
       return {
         arrow: <ArrowUpwardIcon style={{ color: "#800000", fontSize: 24 }} />,
-        tooltip: "Critical health alert (dangerously high)"
+        tooltip: t("Critical health alert (dangerously high)")
       };
     }
   
     if (currValue < redLower) {
       return {
         arrow: <ArrowDownwardIcon style={{ color: "#800000", fontSize: 24 }} />,
-        tooltip: "Critical health alert (dangerously low)"
+        tooltip: t("Critical health alert (dangerously low)")
       };
     }
   
@@ -120,7 +122,7 @@ const HealthMetricIndicator = ({ prevValue, currValue, metric, filterObject }) =
         arrow: increasing 
           ? <ArrowUpwardIcon style={{ color: "#ffdf00", fontSize: 24 }} />
           : <ArrowDownwardIcon style={{ color: "#ffdf00", fontSize: 24 }} />,
-        tooltip: increasing ? "Increasing but within healthy range" : "Decreasing but within healthy range"
+        tooltip: increasing ? t("Increasing but within healthy range") : t("Decreasing but within healthy range")
       };
     }
   
@@ -129,28 +131,28 @@ const HealthMetricIndicator = ({ prevValue, currValue, metric, filterObject }) =
         arrow: increasing
           ? <ArrowUpwardIcon style={{ color: "green", fontSize: 24 }} />
           : <ArrowDownwardIcon style={{ color: "green", fontSize: 24 }} />,
-        tooltip: "Healthy trend",
+        tooltip: t("Healthy trend"),
       };
     }
   
     if (increasing && currValue > referenceUpper && currValue <= redUpper) {
       return {
         arrow: <ArrowUpwardIcon style={{ color: "red", fontSize: 24 }} />,
-        tooltip: "Deteriorating health"
+        tooltip: t("Deteriorating health")
       };
     }
 
     if (currValue <= referenceLower) {
         return {
           arrow: <ArrowDownwardIcon style={{ color: "red", fontSize: 24 }} />,
-          tooltip: "Deteriorating health"
+          tooltip: t("Deteriorating health")
         };
       }
       if (currValue 
         >= referenceUpper) {
         return {
           arrow: <ArrowUpwardIcon style={{ color: "red", fontSize: 24 }} />,
-          tooltip: "Deteriorating health"
+          tooltip: t("Deteriorating health")
         };
       }
     return {

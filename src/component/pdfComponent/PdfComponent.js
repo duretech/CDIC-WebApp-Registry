@@ -1182,7 +1182,7 @@ const imageRef = useRef();
 
             <Grid item xs={1} sm={1} md={1} lg={1} className="prescdate ">
               <label style={{ marginLeft: "25px" }}>
-                {("Gender")}
+                {t("Gender")}
               </label>
             </Grid>
             <Grid item xs={1} sm={1} md={1} lg={1} className="prestextfield">
