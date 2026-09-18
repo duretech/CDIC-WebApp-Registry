@@ -1,3 +1,5 @@
+import { APP_LOCALE } from "../../assets/data/config.js";
+
 /**
  * Isolated RxNorm approximate-term search.
  * Swap this function for a backend-proxied URL if CORS is blocked in production.
@@ -15,6 +17,10 @@
 
 const RXNORM_APPROXIMATE_URL =
   "https://rxnav.nlm.nih.gov/REST/approximateTerm.json";
+
+export function isRxNormSearchEnabled() {
+  return APP_LOCALE === "PRODUCT";
+}
 
 function asCandidateArray(candidate) {
   if (!candidate) {

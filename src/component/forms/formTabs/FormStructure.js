@@ -141,6 +141,7 @@ import AsyncSelect from "react-select/async";
 import {
   searchRxNorm,
   mapRxNormToSelectOptions,
+  isRxNormSearchEnabled,
 } from "../../fields/rxNormSearch";
 import KeyboardDoubleArrowLeftIcon from "@mui/icons-material/KeyboardDoubleArrowLeft";
 import EtDatePicker from "mui-ethiopian-datepicker";
@@ -1023,6 +1024,10 @@ useEffect(() => {
       };
       (staticOptions || []).forEach(collectLocal);
       (rxList || []).forEach(collectLocal);
+
+      if (!isRxNormSearchEnabled()) {
+        return callback(localMatches);
+      }
 
       if (rxNormAbortRef.current) {
         rxNormAbortRef.current.abort();
