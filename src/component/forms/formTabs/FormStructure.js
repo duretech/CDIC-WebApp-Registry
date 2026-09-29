@@ -5713,6 +5713,7 @@ if (fieldname.trim() === 'Waist - Hip Ratio') {
     icons
   ) {
     let sectionWiseDE = [];
+    let visibleSectionIndex = 0;
     registrationFieldsObj.programSections.map((section, j) => {
       let updateafterapproved = false;
       let hideClass = false;
@@ -5751,8 +5752,6 @@ if (fieldname.trim() === 'Waist - Hip Ratio') {
             : {}
           : {};
 
-        let firstAccordionInColumn1 = false;
-        let firstAccordionInColumn2 = false;
         let renderedFields = [];
 
         section.trackedEntityAttributes.forEach((de, i) => {
@@ -5808,17 +5807,21 @@ if (fieldname.trim() === 'Waist - Hip Ratio') {
         });
         
         if(renderedFields.length == 0) { hideClass = true};
+        if (hideClass) {
+          return;
+        }
+        const sectionVisibleIndex = visibleSectionIndex;
+        visibleSectionIndex += 1;
         sectionWiseDE.push(
-          <>
-            {/* // modification registration fields first  */}
-            {/* Submain registration accordion */}
             <Grid
               item
-              xs={isSidebarOpen ? 12 : 12}
+              key={section.id}
+              xs={12}
               sm={isSidebarOpen ? 12 : 6}
-              lg={isSidebarOpen ? 12 : 6}
-              md={isSidebarOpen ? 12 : 6}
-              className={hideClass ? "hide" : "registrationMainSection"}
+              md={6}
+              lg={6}
+              zeroMinWidth
+              className="registrationMainSection"
             >
               <Grid
                 container
@@ -5844,13 +5847,8 @@ if (fieldname.trim() === 'Waist - Hip Ratio') {
                   {/* <Grid item xs={12} sm={12} md={12}> */}
                   {(() => {
                     let shouldExpand = isAccordionExpanded();
-                    if (j === 0 && !firstAccordionInColumn1) {
+                    if (sectionVisibleIndex < 2) {
                       shouldExpand = true;
-                      firstAccordionInColumn1 = true; // Mark first accordion in Column 1 as found
-                    }
-                    if (j === 1 && !firstAccordionInColumn2) {
-                      shouldExpand = true;
-                      firstAccordionInColumn2 = true; // Mark first accordion in Column 2 as found
                     }
                     return renderedFields.length > 0 ? (
                       <Accordion
@@ -5985,12 +5983,15 @@ if (fieldname.trim() === 'Waist - Hip Ratio') {
                 </Grid>
               </Grid>
             </Grid>
-          </>
         );
       }
     });
 
-    return sectionWiseDE;
+    return (
+      <Grid container spacing={0} style={{ width: "100%" }}>
+        {sectionWiseDE}
+      </Grid>
+    );
   }
 
   function registerNewUSer(
