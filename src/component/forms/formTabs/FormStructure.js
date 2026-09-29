@@ -5712,7 +5712,8 @@ if (fieldname.trim() === 'Waist - Hip Ratio') {
     programRules,
     icons
   ) {
-    let sectionWiseDE = [];
+    let leftColumnSections = [];
+    let rightColumnSections = [];
     let visibleSectionIndex = 0;
     registrationFieldsObj.programSections.map((section, j) => {
       let updateafterapproved = false;
@@ -5812,27 +5813,18 @@ if (fieldname.trim() === 'Waist - Hip Ratio') {
         }
         const sectionVisibleIndex = visibleSectionIndex;
         visibleSectionIndex += 1;
-        sectionWiseDE.push(
-            <Grid
-              item
-              key={section.id}
-              xs={12}
-              sm={isSidebarOpen ? 12 : 6}
-              md={6}
-              lg={6}
-              zeroMinWidth
-              className="registrationMainSection"
-            >
+        const sectionNode = (
+            <div key={section.id} className="registrationMainSection">
               <Grid
                 container
-                spacing={3}
+                spacing={0}
                 className={
-                  "tasklistcontainer sectiondivmaincontainer mb-10px sectiondivmaincontainer section-" +
+                  "tasklistcontainer sectiondivmaincontainer sectiondivmaincontainer section-" +
                   j +
                   "-" +
                   section.id
                 }
-                style={j == 0 ? { paddingTop: "30px" } : {}}
+                style={{ width: "100%", marginTop: 0, marginBottom: 0 }}
                 key={section.id}
               >
                 {/* // modification registration sub fields first */}
@@ -5858,9 +5850,10 @@ if (fieldname.trim() === 'Waist - Hip Ratio') {
                             : shouldExpand
                         }
                         className={
-                          section.displayName === "Contact Details"
-                            ? "contact-details-accordion"
-                            : ""
+                          "section-accordion mb-30px" +
+                          (section.displayName === "Contact Details"
+                            ? " contact-details-accordion"
+                            : "")
                         }
                       >
                         {/* <AccordionSummary
@@ -5982,14 +5975,40 @@ if (fieldname.trim() === 'Waist - Hip Ratio') {
                   })()}
                 </Grid>
               </Grid>
-            </Grid>
+            </div>
         );
+        if (sectionVisibleIndex % 2 === 0) {
+          leftColumnSections.push(sectionNode);
+        } else {
+          rightColumnSections.push(sectionNode);
+        }
       }
     });
 
     return (
-      <Grid container spacing={0} style={{ width: "100%" }}>
-        {sectionWiseDE}
+      <Grid container spacing={3}>
+        <Grid
+          item
+          xs={12}
+          sm={isSidebarOpen ? 12 : 6}
+          md={6}
+          lg={6}
+          zeroMinWidth
+          className="left-column-container stagesFieldSection"
+        >
+          <div className="accordion-column">{leftColumnSections}</div>
+        </Grid>
+        <Grid
+          item
+          xs={12}
+          sm={isSidebarOpen ? 12 : 6}
+          md={6}
+          lg={6}
+          zeroMinWidth
+          className="right-column-container stagesFieldSection"
+        >
+          <div className="accordion-column">{rightColumnSections}</div>
+        </Grid>
       </Grid>
     );
   }
