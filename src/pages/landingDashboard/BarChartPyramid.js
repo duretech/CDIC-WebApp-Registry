@@ -1,12 +1,13 @@
 import React from "react";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
+import { getChartExportLang } from "../../component/highchart/chartExportLang";
 import _ from "lodash";
 import { useTranslation } from "react-i18next";
 import { APP_LOCALE } from "../../assets/data/config";
 
 const BarChartPyramid = (props) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // Using the same data structure as your original component
   const diagnosesData = Array.isArray(props?.homePageCharts) ? props.homePageCharts : [];
   // Define the age categories that match the image
@@ -41,6 +42,7 @@ const BarChartPyramid = (props) => {
     credits: {
       enabled: false 
     },
+    lang: getChartExportLang(t),
     exporting: {
         enabled: !window.cordova,
          menuItemDefinitions: {
@@ -232,7 +234,7 @@ const BarChartPyramid = (props) => {
   // For debugging
   return (
 
-        <HighchartsReact 
+        <HighchartsReact key={i18n.language} 
           highcharts={Highcharts} 
           options={chartOptions} 
          

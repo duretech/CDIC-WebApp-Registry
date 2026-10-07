@@ -1,6 +1,7 @@
 import React from "react";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
+import { getChartExportLang } from "../../component/highchart/chartExportLang";
 import { withTranslation, Trans, useTranslation } from "react-i18next";
 
 const PieChart = (props) => {
@@ -28,6 +29,7 @@ const PieChart = (props) => {
       backgroundColor: null,
       height: '400',
     },
+    lang: getChartExportLang(t),
     exporting: {
       enabled: !window.cordova,
        menuItemDefinitions: {
@@ -85,7 +87,7 @@ const PieChart = (props) => {
     ],
   };
 
-  return <HighchartsReact highcharts={Highcharts} options={piechart1} />;
+  return <HighchartsReact key={i18n.language} highcharts={Highcharts} options={piechart1} />;
 };
 
 

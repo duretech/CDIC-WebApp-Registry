@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
+import { getChartExportLang } from "../../component/highchart/chartExportLang";
 import { apiServices } from "../../services/apiServices";
 import { APP_LOCALE } from '../../../src/assets/data/config.js'; 
 import { useTranslation } from "react-i18next";
@@ -103,6 +104,7 @@ const BMI = (userData) => {
       x: 10,
       y: 10,
     },
+    lang: getChartExportLang(t),
     exporting: {
         enabled: !window.cordova,
         menuItemDefinitions: {
@@ -176,7 +178,7 @@ const BMI = (userData) => {
 
   return (
     <div>
-      <HighchartsReact highcharts={Highcharts} options={options} />
+      <HighchartsReact key={i18n.language} highcharts={Highcharts} options={options} />
     </div>
   );
 };

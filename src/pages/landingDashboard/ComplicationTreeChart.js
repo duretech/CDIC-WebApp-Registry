@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from "react";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
+import { getChartExportLang } from "../../component/highchart/chartExportLang";
 import { useTranslation } from "react-i18next";
 
 const ComplicationTreeChart = (props) => {
@@ -62,6 +63,7 @@ const totalCases = complicationsData.reduce((sum, item) => sum + item.value, 0);
      
         data:complicationsData
     }],
+    lang: getChartExportLang(t),
     exporting: {
         enabled: !window.cordova,
          menuItemDefinitions: {
@@ -93,7 +95,7 @@ credits:{
     enabled: false,
     },
 }
-  return <HighchartsReact 
+  return <HighchartsReact key={i18n.language} 
   highcharts={Highcharts} 
   options={treechart} />;
 };

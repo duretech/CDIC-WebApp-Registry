@@ -110,6 +110,10 @@ import Card from "@material-ui/core/Card";
 import IconButton from "@material-ui/core/IconButton";
 import EventIcon from "@mui/icons-material/Event";
 import FilterIcon from "@mui/icons-material/FilterAlt";
+import {
+  refreshHighchartsLanguage,
+  setHighchartsLanguage,
+} from "../../component/highchart/chartLang.js";
 
 import AreaChart from "../landingDashboard/AreaChart.js";
 import BarChartPyramid from "../landingDashboard/BarChartPyramid.js";
@@ -241,6 +245,10 @@ function NewThemeHomePage(props) {
     React.useState(null);
   const [programData, setProgramData] = React.useState(null);
   const { t, i18n } = useTranslation();
+  setHighchartsLanguage(t);
+  React.useEffect(() => {
+    refreshHighchartsLanguage(t);
+  }, [i18n.language, t]);
   const [switchBoxFlag, setSwitchBoxFlag] = React.useState(false);
   const progressIncrement = progress + 10;
   const [registerdClient, setRegisterdClient] = React.useState(null);
@@ -1292,18 +1300,18 @@ function NewThemeHomePage(props) {
   let years = generateYearOptions(2020, new Date().getFullYear());
 
   const months = [
-    { value: '01', label: 'January' },
-    { value: '02', label: 'February' },
-    { value: '03', label: 'March' },
-    { value: '04', label: 'April' },
-    { value: '05', label: 'May' },
-    { value: '06', label: 'June' },
-    { value: '07', label: 'July' },
-    { value: '08', label: 'August' },
-    { value: '09', label: 'September' },
-    { value: '10', label: 'October' },
-    { value: '11', label: 'November' },
-    { value: '12', label: 'December' }
+    { value: '01', label: t('January') },
+    { value: '02', label: t('February') },
+    { value: '03', label: t('March') },
+    { value: '04', label: t('April') },
+    { value: '05', label: t('May') },
+    { value: '06', label: t('June') },
+    { value: '07', label: t('July') },
+    { value: '08', label: t('August') },
+    { value: '09', label: t('September') },
+    { value: '10', label: t('October') },
+    { value: '11', label: t('November') },
+    { value: '12', label: t('December') }
   ];
 
   const handleTempYearChange = (e) => {

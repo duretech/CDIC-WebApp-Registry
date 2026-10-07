@@ -1,6 +1,7 @@
 import React from "react";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
+import { getChartExportLang } from "../../component/highchart/chartExportLang";
 import InfoIcon from '@material-ui/icons/Info';
 import Tooltip from '@mui/material/Tooltip';
 import _ from "lodash";
@@ -83,6 +84,7 @@ const HBA1C = (props) => {
             text: '',
             align: 'left'
         },
+        lang: getChartExportLang(t),
         exporting: {
         enabled: !window.cordova,
          menuItemDefinitions: {
@@ -218,7 +220,7 @@ const HBA1C = (props) => {
                     </Tooltip>
                 </div>
             </div>
-            <HighchartsReact
+            <HighchartsReact key={i18n.language}
                 highcharts={Highcharts}
                 options={lineChart}
             />

@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from "react";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
+import { getChartExportLang } from "../../component/highchart/chartExportLang";
 import { Button } from "@dhis2/ui";
 import InfoIcon from '@material-ui/icons/Info';
 import _ from "lodash";
@@ -38,6 +39,7 @@ const LineChart = (props) => {
         text: "",
         ...(APP_LOCALE === "GANDHIO" && { align: "left" }) // Add `align: 'left'` only for GANDHI
     },
+    lang: getChartExportLang(t),
     exporting: {
         enabled: !window.cordova,
          menuItemDefinitions: {
@@ -269,7 +271,7 @@ if (APP_LOCALE === 'KIER') {
                 <Button variant="contained" className="gray-icon">#</Button> */}
             </div>                   
         </div>
-        <HighchartsReact 
+        <HighchartsReact key={i18n.language} 
         highcharts={Highcharts} 
         options={updatedLineChartOptions} />  
     </div>

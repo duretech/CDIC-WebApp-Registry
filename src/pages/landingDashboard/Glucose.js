@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from "react";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
+import { getChartExportLang } from "../../component/highchart/chartExportLang";
 import { Grid } from "@mui/material";
 import { Button } from "@dhis2/ui";
 import InfoIcon from '@material-ui/icons/Info';
@@ -40,6 +41,7 @@ const piechart1 = {
         backgroundColor: null,
         height: '320', // Adjusted height for better spacing
     },
+    lang: getChartExportLang(t),
     exporting: {
         enabled: window.document.body.clientWidth > 800, // Disable exporting on mobile
          menuItemDefinitions: {
@@ -126,6 +128,7 @@ const piechart2 = {
         backgroundColor: null,
         height: '320', // Increased height for more space
     },
+    lang: getChartExportLang(t),
     exporting: {
         enabled: window.document.body.clientWidth > 800, // Disable exporting on mobile,
          menuItemDefinitions: {
@@ -225,12 +228,12 @@ return (
         >
             <Grid item xs={12} sm={6}>
                 <div>
-                    <HighchartsReact highcharts={Highcharts} options={piechart1} />
+                    <HighchartsReact key={i18n.language} highcharts={Highcharts} options={piechart1} />
                 </div>
             </Grid>
             <Grid item xs={12} sm={6}>
                 <div>
-                    <HighchartsReact highcharts={Highcharts} options={piechart2} />
+                    <HighchartsReact key={i18n.language} highcharts={Highcharts} options={piechart2} />
                 </div>
             </Grid>
         </Grid>

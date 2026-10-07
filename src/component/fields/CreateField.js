@@ -446,7 +446,7 @@ function InputFieldConfig(props) {
 
   return digitsOnly.length === min
     ? undefined
-    : t("CNIC/B-Form must contain exactly "+min+" digits");
+    : t("CNIC/B-Form must contain exactly")+" "+min+" "+t("digits");
 };
 
   const maxLength = (max) => (value) =>
@@ -1410,7 +1410,7 @@ function InputFieldConfig(props) {
                               swal({
                                 title: t("No more contact details to be added"),
                                 icon: "warning",
-                                button: "OK",
+                                button: t("OK"),
                                 className: "custom-swalwarning",
                               });
                               return;
@@ -2346,7 +2346,7 @@ function PhoneNumberFieldConfig(props) {
   const maxLength = (max) => (value) =>
     value
       ? isNaN(value) || value.length != max
-        ? t("Should be") + " " + max + " " + "digits"
+        ? t("Should be") + " " + max + " " + t("digits")
         : undefined
       : undefined;
   const required = (value) =>
@@ -2837,7 +2837,7 @@ function IntegerConfig(props) {
   const maxLengthv = (max) => (value) =>
     value
       ? isNaN(value) || value.length != max
-        ? t("Should be") + " " + max + " " + "digits"
+        ? t("Should be") + " " + max + " " + t("digits")
         : undefined
       : undefined;
 
@@ -4498,7 +4498,7 @@ function GoogleLocation(props) {
                                       />
                                     </IconButton>
                                   }
-                                  title={"Location Map"}
+                                  title={t("Location Map")}
                                 />
                                 {console.log("currentGeolocation", currentGeolocation)}
                                 <CardContent className="modalbodycontent">
@@ -4521,7 +4521,7 @@ function GoogleLocation(props) {
                                     className="modalactionbtn"
                                     onClick={() => mapLocationSubmit()}
                                   >
-                                    Ok
+                                    {t("Ok")}
                                   </Button>
                                 </CardActions>
                               </Card>
@@ -4738,7 +4738,7 @@ function GoogleLocation(props) {
                                       />
                                     </IconButton>
                                   }
-                                  title="Location Map"
+                                  title={t("Location Map")}
                                 />
                                 <CardContent className="modalbodycontent">
                                   <Grid container spacing={3}>
@@ -4760,7 +4760,7 @@ function GoogleLocation(props) {
                                     className="modalactionbtn"
                                     onClick={() => mapLocationSubmit()}
                                   >
-                                    Ok
+                                    {t("Ok")}
                                   </Button>
                                 </CardActions>
                               </Card>

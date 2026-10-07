@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
+import { getChartExportLang } from "../../component/highchart/chartExportLang";
 import { apiServices } from "../../services/apiServices";
 import { useTranslation } from "react-i18next";
 
@@ -60,6 +61,7 @@ const HeightChart = (userData) => {
       x: 10,
       y: 10,
     },
+    lang: getChartExportLang(t),
     exporting: {
         enabled: !window.cordova,
         menuItemDefinitions: {
@@ -148,7 +150,7 @@ const HeightChart = (userData) => {
 
   return (
     <div>
-      <HighchartsReact highcharts={Highcharts} options={options} />
+      <HighchartsReact key={i18n.language} highcharts={Highcharts} options={options} />
     </div>
   );
 };

@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from "react";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
+import { getChartExportLang } from "../../component/highchart/chartExportLang";
 import { Button } from "@dhis2/ui";
 import InfoIcon from '@material-ui/icons/Info';
 import _ from "lodash";
@@ -21,6 +22,7 @@ const LineChart2 = (props) => {
     title: {
         text: ''
     },
+    lang: getChartExportLang(t),
     exporting: {
         enabled: !window.cordova,
          menuItemDefinitions: {
@@ -105,7 +107,7 @@ const LineChart2 = (props) => {
                 <Button variant="contained" className="gray-icon">#</Button> */}
             </div>                   
         </div>
-        <HighchartsReact 
+        <HighchartsReact key={i18n.language} 
         highcharts={Highcharts} 
         options={lineChart} />  
     </div>

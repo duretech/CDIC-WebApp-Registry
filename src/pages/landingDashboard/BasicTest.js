@@ -1,6 +1,7 @@
 import React from "react";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
+import { getChartExportLang } from "../../component/highchart/chartExportLang";
 import { Button } from "@dhis2/ui";
 import InfoIcon from '@material-ui/icons/Info';
 import _ from "lodash";
@@ -35,6 +36,7 @@ const basicTestData = Array.isArray(props?.basicTestData) ? props.basicTestData 
     title: {
         text: ''
     },
+    lang: getChartExportLang(t),
     exporting: {
         enabled: !window.cordova,
          menuItemDefinitions: {
@@ -139,7 +141,7 @@ const basicTestData = Array.isArray(props?.basicTestData) ? props.basicTestData 
                 <Button variant="contained" className="gray-icon">#</Button> */}
             </div>                   
         </div>
-        <HighchartsReact highcharts={Highcharts} options={oBasicTests} />
+        <HighchartsReact key={i18n.language} highcharts={Highcharts} options={oBasicTests} />
     </div>
 
 );

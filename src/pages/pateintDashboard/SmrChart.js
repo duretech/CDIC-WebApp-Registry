@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
+import { getChartExportLang } from "../../component/highchart/chartExportLang";
 import { apiServices } from "../../services/apiServices";
 import { useTranslation } from "react-i18next";
 
@@ -59,6 +60,7 @@ const SMRChart = ({ userData }) => {
     const chartOptions = {
         chart: { type: "column", backgroundColor: "transparent", height: 500 },
         title: { text: "" },
+        lang: getChartExportLang(t),
         exporting: {
         enabled: !window.cordova,
         menuItemDefinitions: {
@@ -101,7 +103,7 @@ const SMRChart = ({ userData }) => {
         series: chartData.series,
     };
 
-    return <HighchartsReact highcharts={Highcharts} options={chartOptions} />;
+    return <HighchartsReact key={i18n.language} highcharts={Highcharts} options={chartOptions} />;
 };
 
 export default SMRChart;

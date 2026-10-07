@@ -1,6 +1,7 @@
 import React from "react";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
+import { getChartExportLang } from "../../component/highchart/chartExportLang";
 import { useTranslation } from "react-i18next";
 
 // Define the colors you want to use for each bar
@@ -35,6 +36,7 @@ const PatientHospitalVisits  = (props) => {
         text: '',
         align: 'left'
     },
+    lang: getChartExportLang(t),
     exporting: {
         enabled: !window.cordova,
          menuItemDefinitions: {
@@ -103,6 +105,6 @@ const PatientHospitalVisits  = (props) => {
     ]
   };
 
-  return <HighchartsReact highcharts={Highcharts} options={barChart1} />;
+  return <HighchartsReact key={i18n.language} highcharts={Highcharts} options={barChart1} />;
 };
 export default PatientHospitalVisits;

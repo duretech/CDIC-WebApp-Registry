@@ -25,6 +25,7 @@ import { useTranslation, Trans } from "react-i18next";
 import imgUrl from "../../../assets/images/imageUrl";
 import WaterDropSharpIcon from "@mui/icons-material/WaterDropSharp";
 import HighchartsReact from "highcharts-react-official";
+import { getChartExportLang } from "../../highchart/chartExportLang";
 import Highcharts from "highcharts";
 import { Button } from "react-bootstrap";
 import { APP_LOCALE } from "../../../assets/data/config";
@@ -1475,6 +1476,7 @@ export default function ProfileFormSection({
       title: {
         text: "",
       },
+      lang: getChartExportLang(t),
       exporting: {
         enabled: !window.cordova,
         menuItemDefinitions: {
@@ -2279,7 +2281,7 @@ export default function ProfileFormSection({
             className="TabsSectionWise MainHistoryTab"
           >
             <div className="chart-container-glucose">
-              <HighchartsReact
+              <HighchartsReact key={i18n.language}
                 highcharts={Highcharts}
                 options={glucoseChartOption}
                 ref={chartRef}
