@@ -1,10 +1,11 @@
 import React, { useEffect, useState, useRef } from 'react'
 // import { GoogleMap, useLoadScript } from '@react-google-maps/api'
-import { MapContainer, Marker, Popup, TileLayer, Tooltip } from 'react-leaflet';
+import { MapContainer, Marker, Popup, TileLayer, Tooltip, ZoomControl } from 'react-leaflet';
 // import { addressPoints } from './realworld.10000.js';
 import L from "leaflet"
 import { HeatmapLayer } from "react-leaflet-heatmap-layer-v3";
-import { APP_LOCALE } from '../../../src/assets/data/config.js'; 
+import { APP_LOCALE } from '../../../src/assets/data/config.js';
+import { useTranslation } from "react-i18next"; 
 import MarkerClusterGroup from './react-leaflet-markercluster';
 require("react-leaflet-markercluster/dist/styles.min.css");
 
@@ -23,6 +24,7 @@ const defaultIcon = L.icon({
 });
 
 function MyMapComponentdash(props) {
+  const { t, i18n } = useTranslation();
   const dashboardMap = Array.isArray(props?.homePageMap) ? props.homePageMap : [];
 
   const isValidLatLong = (lat, long) => {
@@ -64,7 +66,12 @@ function MyMapComponentdash(props) {
   return (
     <MapContainer  ref={mapRef}
     center={APP_LOCALE === "CC008" ? [20.5937, 78.9629] : [7.099097, 9.2596502]}
-    zoom={APP_LOCALE === "CC008" ? 4 : 2}  maxZoom={18} style={containerStyle}>
+    zoom={APP_LOCALE === "CC008" ? 4 : 2}  maxZoom={18} zoomControl={false} style={containerStyle}>
+        <ZoomControl
+          key={i18n.language}
+          zoomInTitle={t("Zoom in")}
+          zoomOutTitle={t("Zoom out")}
+        />
         {/* GANDHI-specific Marker Clustering */}
         {APP_LOCALE === "CC008" && (
         <MarkerClusterGroup>

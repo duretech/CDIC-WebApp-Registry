@@ -111,10 +111,11 @@ function GoogleMaps(props) {
   };
   
     console.log("google map function");
+    const mapLanguage = (localStorage.getItem("locale") || "en").replace(/_/g, "-");
     return (
         <div style={{ height: "400px", width: "100%" }}>
         <GoogleMapReact
-            bootstrapURLKeys={{ key: runtime.googleMapAPIKey }} 
+            bootstrapURLKeys={{ key: runtime.googleMapAPIKey , language: mapLanguage}} 
             defaultCenter={{ lat: props.geoLat, lng: props.geoLng }}
             defaultZoom={10}
             yesIWantToUseGoogleMapApiInternals
