@@ -5,27 +5,27 @@ import { getChartExportLang } from "../../component/highchart/chartExportLang";
 import { apiServices } from "../../services/apiServices";
 import { useTranslation } from "react-i18next";
 
+const ENGLISH_MONTHS = [
+  "JANUARY",
+  "FEBRUARY",
+  "MARCH",
+  "APRIL",
+  "MAY",
+  "JUNE",
+  "JULY",
+  "AUGUST",
+  "SEPTEMBER",
+  "OCTOBER",
+  "NOVEMBER",
+  "DECEMBER",
+];
+
 const BloodPressure = (userData) => {
   const { t, i18n } = useTranslation();
   const chartRef = useRef(null);
   const [systoleValues, setsystoleValues] = useState([]);
   const [diastoleValues, setdiastoleValues] = useState([]);
   const [monthNames, setmonthNames] = useState([]);
-
-  const staticMonths = [
-    t("JANUARY"),
-    t("FEBRUARY"),
-    t("MARCH"),
-    t("APRIL"),
-    t("MAY"),
-    t("JUNE"),
-    t("JULY"),
-    t("AUGUST"),
-    t("SEPTEMBER"),
-    t("OCTOBER"),
-    t("NOVEMBER"),
-    t("DECEMBER"),
-  ];
 
   useEffect(() => {
     let oRequest = {
@@ -60,17 +60,16 @@ const BloodPressure = (userData) => {
           }
         });
 
-        const systolicValues = [];
-        const diastolicValues = [];
-        const orderedMonths = staticMonths.map((month) => {
-          systolicValues.push(systolicMap[month] || 0);
-          diastolicValues.push(diastolicMap[month] || 0);
-          return month;
-        });
+        const systolicValues = ENGLISH_MONTHS.map(
+          (month) => systolicMap[month] || 0
+        );
+        const diastolicValues = ENGLISH_MONTHS.map(
+          (month) => diastolicMap[month] || 0
+        );
 
         setsystoleValues(systolicValues);
         setdiastoleValues(diastolicValues);
-        setmonthNames(orderedMonths);
+        setmonthNames(ENGLISH_MONTHS);
       })
       .catch((error) => {
         console.error("Error fetching data:", error);
@@ -86,7 +85,7 @@ const BloodPressure = (userData) => {
       enabled: false,
     },
     xAxis: {
-      categories: monthNames,
+      categories: monthNames.map((month) => t(month)),
     },
     yAxis: {
       title: {

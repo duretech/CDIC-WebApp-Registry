@@ -5,6 +5,21 @@ import { getChartExportLang } from "../../component/highchart/chartExportLang";
 import { apiServices } from "../../services/apiServices";
 import { useTranslation } from "react-i18next";
 
+const ENGLISH_MONTHS = [
+  "JANUARY",
+  "FEBRUARY",
+  "MARCH",
+  "APRIL",
+  "MAY",
+  "JUNE",
+  "JULY",
+  "AUGUST",
+  "SEPTEMBER",
+  "OCTOBER",
+  "NOVEMBER",
+  "DECEMBER",
+];
+
 const Glucose = (userData) => {
   const { t, i18n } = useTranslation();
   const chartRef = useRef(null);
@@ -12,22 +27,6 @@ const Glucose = (userData) => {
   const [fastingindicatorValues, setfastingindicatorValues] = useState([]);
   const [monthNames, setmonthNames] = useState([]);
   const [maxDates, setmaxDates] = useState([]);
-
-  const staticMonths = [
-    t("JANUARY"),
-    t("FEBRUARY"),
-    t("MARCH"),
-    t("APRIL"),
-    t("MAY"),
-    t("JUNE"),
-    t("JULY"),
-    t("AUGUST"),
-    t("SEPTEMBER"),
-    t("OCTOBER"),
-    t("NOVEMBER"),
-    t("DECEMBER"),
-  ];
-  
 
   useEffect(() => {
     let oRequest = {
@@ -62,17 +61,16 @@ const Glucose = (userData) => {
           }
         });
 
-        const randomValues = [];
-        const fastingValues = [];
-        const orderedMonths = staticMonths.map((month) => {
-          randomValues.push(randomValuesMap[month] || 0);
-          fastingValues.push(fastingValuesMap[month] || 0);
-          return month;
-        });
+        const randomValues = ENGLISH_MONTHS.map(
+          (month) => randomValuesMap[month] || 0
+        );
+        const fastingValues = ENGLISH_MONTHS.map(
+          (month) => fastingValuesMap[month] || 0
+        );
 
         setrandomindicatorValues(randomValues);
         setfastingindicatorValues(fastingValues);
-        setmonthNames(orderedMonths);
+        setmonthNames(ENGLISH_MONTHS);
       })
       .catch((error) => {
         console.error("Error fetching data:", error);
@@ -112,7 +110,7 @@ const Glucose = (userData) => {
       enabled: false,
     },
     xAxis: {
-      categories: monthNames,
+      categories: monthNames.map((month) => t(month)),
     },
     yAxis: {
       title: {
