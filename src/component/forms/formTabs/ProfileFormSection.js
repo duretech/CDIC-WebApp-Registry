@@ -34,6 +34,38 @@ import { useGlobalSpinnerActionsContext} from "../../../context/GlobalSpinnerCon
 
 import FileDownloadOutlined from "@mui/icons-material/FileDownloadOutlined";
 
+const getTranslatedLabels = (dataElement) => {
+  if (!dataElement) return "";
+  const locale = localStorage.getItem("locale");
+  const translations = Array.isArray(dataElement.translations)
+    ? dataElement.translations
+    : [];
+  const label = translations.filter(
+    (item) => item.property == "NAME" && item.locale == locale
+  );
+  if (label.length > 0) {
+    return label[0].value;
+  }
+  return dataElement.formName || dataElement.displayName || dataElement.description || "";
+};
+
+const translateOptionValue = (programData, stageId, description, rawValue) => {
+  if (rawValue === undefined || rawValue === null || rawValue === "") {
+    return rawValue;
+  }
+  const stage = programData?.programs?.[0]?.programStages?.find(
+    (item) => item.id === stageId
+  );
+  const match = stage?.programStageDataElements?.find(
+    (element) =>
+      element.dataElement && element.dataElement.description === description
+  );
+  const option = match?.dataElement?.optionSet?.options?.find(
+    (item) => item.code === rawValue
+  );
+  return option ? getTranslatedLabels(option) : rawValue;
+};
+
 const TabPanel = ({ children, value, index }) => {
   return (
     <Box hidden={value !== index} p={2}>
@@ -576,7 +608,12 @@ export default function ProfileFormSection({
           const thyroiddisorder = latestEvent.dataValues.find(
             (dv) => dv.dataElement === thyroiddisorderid
           );
-          const thyroiddisordervalue = thyroiddisorder?.value;
+          const thyroiddisordervalue = translateOptionValue(
+            programData,
+            historyStageId,
+            "Thyroid Disorder",
+            thyroiddisorder?.value
+          );
           settsh(thyroiddisordervalue);
 
           const celiacid = findDataElementIdByProgramStage(
@@ -587,7 +624,12 @@ export default function ProfileFormSection({
           const celiacdis = latestEvent.dataValues.find(
             (dv) => dv.dataElement === celiacid
           );
-          const celiacdisvalue = celiacdis?.value;
+          const celiacdisvalue = translateOptionValue(
+            programData,
+            historyStageId,
+            "Celiac Disease_Celiac Disease",
+            celiacdis?.value
+          );
           setceliacd(celiacdisvalue);
 
           const autoimm = findDataElementIdByProgramStage(
@@ -598,7 +640,12 @@ export default function ProfileFormSection({
           const autoimmis = latestEvent.dataValues.find(
             (dv) => dv.dataElement === autoimm
           );
-          const autoimmisvalue = autoimmis?.value;
+          const autoimmisvalue = translateOptionValue(
+            programData,
+            historyStageId,
+            "Type of Autoimmune Thyroid Disease",
+            autoimmis?.value
+          );
           setautoimmune(autoimmisvalue);
 
           const dod = findDataElementIdByProgramStage(
@@ -690,7 +737,12 @@ export default function ProfileFormSection({
           const neuropathy = latestEvent_.dataValues.find(
             (dv) => dv.dataElement === neuropathy_id
           );
-          const neuropathyvalue = neuropathy?.value;
+          const neuropathyvalue = translateOptionValue(
+            programData,
+            examinationStageId,
+            "Neuropathy",
+            neuropathy?.value
+          );
           setNeuropathy(neuropathyvalue);
           //------------------Date & Detected / Not
           const neuropathy_dateid = findDataElementIdByProgramStage(
@@ -712,7 +764,12 @@ export default function ProfileFormSection({
           const neuropathydetected = latestEvent_.dataValues.find(
             (dv) => dv.dataElement === neuropathydetect_id
           );
-          const neuropathydetectedvalue = neuropathydetected?.value;
+          const neuropathydetectedvalue = translateOptionValue(
+            programData,
+            examinationStageId,
+            "Neuropathy Detection?",
+            neuropathydetected?.value
+          );
           setNeuropathydetect(neuropathydetectedvalue);
           //------------------"Nephropathy"
           const nepropathy_id = findDataElementIdByProgramStage(
@@ -723,7 +780,12 @@ export default function ProfileFormSection({
           const nepropathy = latestEvent_.dataValues.find(
             (dv) => dv.dataElement === nepropathy_id
           );
-          const nepropathyvalue = nepropathy?.value;
+          const nepropathyvalue = translateOptionValue(
+            programData,
+            examinationStageId,
+            "Nephropathy",
+            nepropathy?.value
+          );
           setNepropathy(nepropathyvalue);
           // //------------------Date
           const nepropathy_dateid = findDataElementIdByProgramStage(
@@ -745,7 +807,12 @@ export default function ProfileFormSection({
           const retinopathy = latestEvent_.dataValues.find(
             (dv) => dv.dataElement === retinopathy_id
           );
-          const retinopathyvalue = retinopathy?.value;
+          const retinopathyvalue = translateOptionValue(
+            programData,
+            examinationStageId,
+            "Retinopathy",
+            retinopathy?.value
+          );
           setRetinopathy(retinopathyvalue);
           // //------------------Date
           const retinopathydetected_id = findDataElementIdByProgramStage(
@@ -756,7 +823,12 @@ export default function ProfileFormSection({
           const retinopathydetected = latestEvent_.dataValues.find(
             (dv) => dv.dataElement === retinopathydetected_id
           );
-          const retinopathydetectedvalue = retinopathydetected?.value;
+          const retinopathydetectedvalue = translateOptionValue(
+            programData,
+            examinationStageId,
+            "Retinopathy Detection?",
+            retinopathydetected?.value
+          );
           setRetinopathydetect(retinopathydetectedvalue);
 
           const retinopathydate_id = findDataElementIdByProgramStage(
@@ -822,7 +894,7 @@ export default function ProfileFormSection({
           // Find formNames where the ID matches
           const matchedForms_ = programData.dataElements
             .filter((element) => matchedIds.includes(element.id))
-            .map((element) => element.formName);
+            .map((element) => getTranslatedLabels(element));
 
           // Update state with comma-separated values
           setDra(matchedForms_.length > 0 ? matchedForms_.join(", ") : "N/A");
@@ -861,9 +933,11 @@ export default function ProfileFormSection({
               .map((dv) => dv.dataElement);
           }
           // Map these dataElements to their formName from programData
-          const matchingFormNames_ = programData.dataElements
-            .filter((de) => trueDataElements_.includes(de.id))
-            .map((de) => de.formName)
+          const matchedSymptoms = programData.dataElements.filter((de) =>
+            trueDataElements_.includes(de.id)
+          );
+          const matchingFormNames_ = matchedSymptoms
+            .map((de) => getTranslatedLabels(de))
             .join(", ");
           setMatchedFormNames(matchingFormNames_ || "N/A");
         }
@@ -1210,7 +1284,7 @@ export default function ProfileFormSection({
       // Find formNames where the ID matches
       const matchedForms = programData.dataElements
         .filter((element) => matchedIds.includes(element.id))
-        .map((element) => element.formName);
+        .map((element) => getTranslatedLabels(element));
 
       // Update state with comma-separated values
       setfamilyhistory(
@@ -1248,7 +1322,7 @@ export default function ProfileFormSection({
       // Find formNames where the ID matches
       const matchedForms_11 = programData.dataElements
         .filter((element) => matchedIds_1.includes(element.id))
-        .map((element) => element.formName);
+        .map((element) => getTranslatedLabels(element));
 
       // Update state with comma-separated values
       setfamilyhistorycard(
@@ -1278,8 +1352,8 @@ export default function ProfileFormSection({
       }
       // Find matching formNames where dataElements ID matches the selected IDs
       const matchedForms_1 = programData.dataElements
-        .filter((element) => selectedIds.includes(element.id)) // Match IDs
-        .map((element) => element.formName); // Extract formName
+        .filter((element) => selectedIds.includes(element.id))
+        .map((element) => getTranslatedLabels(element));
 
       // Update state with comma-separated form names
       setkfstrokeskin(
@@ -1289,7 +1363,7 @@ export default function ProfileFormSection({
     };
 
     runEffect();
-  }, [trackentityInstanceDetails, initialValues, programData]);
+  }, [trackentityInstanceDetails, initialValues, programData, i18n.language]);
 
   useEffect(() => {
   if (tabIndex === 3 && chartRef.current) {
