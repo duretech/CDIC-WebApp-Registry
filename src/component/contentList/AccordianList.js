@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { makeStyles } from '@material-ui/core/styles';
 import { useHistory } from "react-router-dom";
 import Accordion from '@material-ui/core/Accordion';
@@ -249,29 +249,29 @@ function AccordianList ({AccordionLabel, FollowUpDate,AccordionContent, Accordio
                         <p className="alerts_profilebtn_holder caselistviewbtnholder myClientsCaseList">
                           {Component && Component!= "FollowUp" &&
                           <>
-                        <Button variant="contained" color="primary" disableElevation className="infoviewmorebtn" onClick={directToSummary}>
-                            <VisibilityIcon /><span className="ml-10px"></span>
+                        <Button variant="contained" color="primary" disableElevation className="infoviewmorebtn" title={t("Patient Dashboard")} onClick={directToSummary}>
+                            <span title={t("Patient Dashboard")}><VisibilityIcon /></span><span className="ml-10px"></span>
                         </Button>
-                        <Button variant="contained" color="primary" disableElevation className="infoviewmorebtn ml-10px" onClick={UpdateRecordClick}>
-                            <EditIcon /> <span className="ml-10px"></span>
+                        <Button variant="contained" color="primary" disableElevation className="infoviewmorebtn ml-10px" title={t("Edit")} onClick={UpdateRecordClick}>
+                            <span title={t("Edit")}><EditIcon /></span> <span className="ml-10px"></span>
                         </Button>
                         </>
                         }
                         {Component && Component == "FollowUp" && StageAccess &&
                           <>
-                        <Button variant="contained" color="primary" disableElevation className="infoviewmorebtn ml-10px" onClick={UpdateRecordClick}>
-                            <ArrowRightAltIcon /> {t("Follow Up")}  <span className="ml-10px"></span>
+                        <Button variant="contained" color="primary" disableElevation className="infoviewmorebtn ml-10px" title={t("Follow Up")} onClick={UpdateRecordClick}>
+                            <span title={t("Follow Up")}><ArrowRightAltIcon /></span> {t("Follow Up")}  <span className="ml-10px"></span>
                         </Button>
                         </>
                         }
                         {
                           Component && Component == 'Alert' &&
                           <>
-                          <Button variant="contained" color="primary" disableElevation className="infoviewmorebtn ml-10px" onClick={dialPhone}>
-                            <CallIcon /> <span className="ml-10px"></span>
+                          <Button variant="contained" color="primary" disableElevation className="infoviewmorebtn ml-10px" title={t("Call")} onClick={dialPhone}>
+                            <span title={t("Call")}><CallIcon /></span> <span className="ml-10px"></span>
                           </Button>
-                          <Button variant="contained" color="primary" disableElevation className="infoviewmorebtn ml-10px" onClick={openEmail}>
-                              <EmailIcon /> <span className="ml-10px"></span>
+                          <Button variant="contained" color="primary" disableElevation className="infoviewmorebtn ml-10px" title={t("Email")} onClick={openEmail}>
+                              <span title={t("Email")}><EmailIcon /></span> <span className="ml-10px"></span>
                           </Button>
                           {/* <Button variant="contained" color="primary" disableElevation className="infoviewmorebtn ml-10px" onClick={UpdateRecordClick}>
                               <WhatsAppIcon /> <span className="ml-10px">{t('Share')}</span>

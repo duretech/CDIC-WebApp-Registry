@@ -379,19 +379,22 @@ function Cases() {
       (role) => role.name === "DROP-HCP"
     );
 
+    const titled = (node, label) =>
+      node ? React.cloneElement(node, { title: label }) : node;
+
     let defaultHeaders = [];
 
     if (progarmData && sessionUserBoValue && patientProfileStageId && stageAccessCheck(patientProfileStageId)) {
       defaultHeaders.push({
         name: isMobile ? "Patient Dashboard" : t("Patient Dashboard"),
-        selector: (row) => row.view,
+        selector: (row) => titled(row.view, t("Patient Dashboard")),
       });
     }
 
     if (progarmData && sessionUserBoValue && managementStageId && stageAccessCheck(managementStageId)) {
       defaultHeaders.push({
         name: t("Follow up"),
-        selector: (row) => row.followup,
+        selector: (row) => titled(row.followup, t("Follow up")),
       });
     }
 
@@ -399,7 +402,7 @@ function Cases() {
       defaultHeaders = [
         {
           name: isMobile ? "Edit" : t("Edit"),
-          selector: (row) => row.edit,
+          selector: (row) => titled(row.edit, t("Edit")),
           // width: "80px", // Fixed width for icon column
           // center: true, // Center the content
         },
@@ -417,7 +420,7 @@ function Cases() {
           //   </div>
           // ),
           name: isMobile ?  "Patient Card" : t("Patient Card"),
-          selector: (row) => row.patientcard,
+          selector: (row) => titled(row.patientcard, t("Patient Card")),
           // width: "80px", // Same width as other action columns
           // center: true,
           // style: {
@@ -721,16 +724,16 @@ function getCasesList(param) {
           // Add extra fields like action buttons that are not dependent on headers
           //if (isHealthWorker || isDrop) { //Removing conditaion as its available for all role as per JIRA ticket: CDIC-1020 ->1102
             obj["edit"] = (
-              <EditIcon onClick={(e) => UpdateRecordClick(e, row[0])} />
+              <span title={t("Edit")}><EditIcon onClick={(e) => UpdateRecordClick(e, row[0])} /></span>
             );
           //}
           // obj['view'] = (
-          //   <VisibilityIcon
+          //   <span title={t("Patient Dashboard")}><VisibilityIcon
           //     onClick={(e) => seeIndividualRecordClick(row[0], obj[selectedHeaderNames[0]?.[0]?.obj?.column], obj[selectedHeaderNames[2]?.[0]?.obj?.column], obj[selectedHeaderNames[1]?.[0]?.obj?.column])}
-          //   />
+          //   /></span>
           // );
           obj.followup = (
-            <AssignmentTurnedInIcon
+            <span title={t("Follow up")}><AssignmentTurnedInIcon
               onClick={(e) => {
                 // Extract values based on the header column name
                 let nameValue = filteredHeaders[patientNameIndex]?.isEncrypted
@@ -747,10 +750,10 @@ function getCasesList(param) {
 
                 directToExamination(row[0]);
               }}
-            />
+            /></span>
           );
           obj["view"] = (
-            <VisibilityIcon
+            <span title={t("Patient Dashboard")}><VisibilityIcon
               onClick={(e) => {
                 // Extract values based on the header column name
                 let nameValue = filteredHeaders[patientNameIndex]?.isEncrypted
@@ -769,7 +772,7 @@ function getCasesList(param) {
                 // seeIndividualRecordClick(row[0], nameValue, ageValue, genderValue);
                 directToSummary(row[0]);
               }}
-            />
+            /></span>
           );
           //if (isHealthWorker || isDrop) { //Removing conditaion as its available for all role as per JIRA ticket: CDIC-1020 ->1102
             obj["cdv"] = (
@@ -778,9 +781,9 @@ function getCasesList(param) {
               />
             );
             obj["patientcard"] = (
-              <PersonIcon
+              <span title={t("Patient Card")}><PersonIcon
                 onClick={(e) => getPatientCard(row[0], filteredHeaders)}
-              />
+              /></span>
             );
           //}
 
@@ -1090,12 +1093,12 @@ function getCasesList(param) {
             // Add extra fields like action buttons that are not dependent on headers
             //if (isHealthWorker || isDrop) { //Removing conditaion as its available for all role as per JIRA ticket: CDIC-1020 ->1102
               obj["edit"] = (
-                <EditIcon onClick={(e) => UpdateRecordClick(e, row[`instanceuid`])} />
+                <span title={t("Edit")}><EditIcon onClick={(e) => UpdateRecordClick(e, row[`instanceuid`])} /></span>
               );
             //}
   
             obj.followup = (
-              <AssignmentTurnedInIcon
+              <span title={t("Follow up")}><AssignmentTurnedInIcon
                 onClick={(e) => {
                   // Extract values based on the header column name
                   let nameValue = (patientNameIndex >= 0 && filteredHeaders[patientNameIndex]?.isEncrypted)
@@ -1112,11 +1115,11 @@ function getCasesList(param) {
   
                   directToExamination(row && row[`instanceuid`] ? row[`instanceuid`] : null);
                 }}
-              />
+              /></span>
             );
             
             obj["view"] = (
-              <VisibilityIcon
+              <span title={t("Patient Dashboard")}><VisibilityIcon
                 onClick={(e) => {
                   // Extract values based on the header column name
                   let nameValue = (patientNameIndex >= 0 && filteredHeaders[patientNameIndex]?.isEncrypted)
@@ -1135,7 +1138,7 @@ function getCasesList(param) {
                   // seeIndividualRecordClick(row[0], nameValue, ageValue, genderValue);
                   directToSummary(row && row[`instanceuid`] ? row[`instanceuid`] : null);
                 }}
-              />
+              /></span>
             );
             
             //if (isHealthWorker || isDrop) { //Removing conditaion as its available for all role as per JIRA ticket: CDIC-1020 ->1102
@@ -1145,9 +1148,9 @@ function getCasesList(param) {
                 />
               );
               obj["patientcard"] = (
-                <PersonIcon
+                <span title={t("Patient Card")}><PersonIcon
                   onClick={(e) => getPatientCard(row && row[`instanceuid`] ? row[`instanceuid`] : null, filteredHeaders)}
-                />
+                /></span>
               );
             //}
   
@@ -1767,11 +1770,11 @@ const transformRowsToTableData = (rows) => {
     
     // Add action icons for desktop
     //if (!isMobile) {
-      obj.edit = <EditIcon onClick={(e) => UpdateRecordClick(e, ele.instanceuid)} />;
-      obj.followup = <AssignmentTurnedInIcon onClick={(e) => directToExamination(ele.instanceuid)} />;
-      obj.view = <VisibilityIcon onClick={(e) => directToSummary(ele.instanceuid)} />;
+      obj.edit = <span title={t("Edit")}><EditIcon onClick={(e) => UpdateRecordClick(e, ele.instanceuid)} /></span>;
+      obj.followup = <span title={t("Follow up")}><AssignmentTurnedInIcon onClick={(e) => directToExamination(ele.instanceuid)} /></span>;
+      obj.view = <span title={t("Patient Dashboard")}><VisibilityIcon onClick={(e) => directToSummary(ele.instanceuid)} /></span>;
       obj.cdv = <LocalHospitalIcon onClick={(e) => getCVDRisk(ele.instanceuid, searchAllResult[0])} />;
-      obj.patientcard = <PersonIcon onClick={(e) => getPatientCard(ele.instanceuid, searchAllResult[0])} />;
+      obj.patientcard = <span title={t("Patient Card")}><PersonIcon onClick={(e) => getPatientCard(ele.instanceuid, searchAllResult[0])} /></span>;
     //}
     
     return obj;
@@ -1904,14 +1907,14 @@ const updatePatientName_old = (patientnameinput) => {
         });
 
         // Add other static fields like edit, view, etc.
-        obj.edit = <EditIcon onClick={(e) => UpdateRecordClick(e, ele[0])} />;
+        obj.edit = <span title={t("Edit")}><EditIcon onClick={(e) => UpdateRecordClick(e, ele[0])} /></span>;
         obj.followup = (
-          <AssignmentTurnedInIcon
+          <span title={t("Follow up")}><AssignmentTurnedInIcon
             onClick={(e) => directToExamination(ele[0])}
-          />
+          /></span>
         );
         obj.view = (
-          <VisibilityIcon
+          <span title={t("Patient Dashboard")}><VisibilityIcon
             onClick={(e) => {
               directToSummary(ele[0]);
               //   seeIndividualRecordClick(
@@ -1921,7 +1924,7 @@ const updatePatientName_old = (patientnameinput) => {
               //     genderValue // Gender value (Sex at birth)
               // );
             }}
-          />
+          /></span>
         );
         obj.cdv = (
           <LocalHospitalIcon
@@ -1929,9 +1932,9 @@ const updatePatientName_old = (patientnameinput) => {
           />
         );
         obj.patientcard = (
-          <PersonIcon
+          <span title={t("Patient Card")}><PersonIcon
             onClick={(e) => getPatientCard(ele[0], searchAllResult[0])}
-          />
+          /></span>
         );
 
         filterData.push(obj);
@@ -1979,14 +1982,14 @@ const updatePatientName_old = (patientnameinput) => {
               genderValue = value; // Store the value of Gender
             }
           });
-          obj.edit = <EditIcon onClick={(e) => UpdateRecordClick(e, ele[0])} />;
+          obj.edit = <span title={t("Edit")}><EditIcon onClick={(e) => UpdateRecordClick(e, ele[0])} /></span>;
           obj.followup = (
-            <AssignmentTurnedInIcon
+            <span title={t("Follow up")}><AssignmentTurnedInIcon
               onClick={(e) => UpdateRecordClick(e, ele[0])}
-            />
+            /></span>
           );
           obj.view = (
-            <VisibilityIcon
+            <span title={t("Patient Dashboard")}><VisibilityIcon
             //         onClick={(e) =>
             //             // seeIndividualRecordClick(
             //             //     ele[0],
@@ -2001,7 +2004,7 @@ const updatePatientName_old = (patientnameinput) => {
             //                 genderValue // Gender value (Sex at birth)
             // )
             //         }
-            />
+            /></span>
           );
           obj.cdv = (
             <LocalHospitalIcon
@@ -2009,9 +2012,9 @@ const updatePatientName_old = (patientnameinput) => {
             />
           );
           obj.patientcard = (
-            <PersonIcon
+            <span title={t("Patient Card")}><PersonIcon
               onClick={(e) => getPatientCard(ele[0], searchAllResult[0])}
-            />
+            /></span>
           );
 
           filterData.push(obj);
@@ -2111,18 +2114,18 @@ const buildTableRows = (list) => {
       if (column === "Sex at birth") gender = value;
     });
 
-    obj.edit = <EditIcon onClick={(e) => UpdateRecordClick(e, row[0])} />;
+    obj.edit = <span title={t("Edit")}><EditIcon onClick={(e) => UpdateRecordClick(e, row[0])} /></span>;
     obj.followup = (
-      <AssignmentTurnedInIcon onClick={(e) => directToExamination(row[0])} />
+      <span title={t("Follow up")}><AssignmentTurnedInIcon onClick={(e) => directToExamination(row[0])} /></span>
     );
     obj.view = (
-      <VisibilityIcon onClick={(e) => directToSummary(row[0])} />
+      <span title={t("Patient Dashboard")}><VisibilityIcon onClick={(e) => directToSummary(row[0])} /></span>
     );
     obj.cdv = (
       <LocalHospitalIcon onClick={(e) => getCVDRisk(row[0], searchAllResult[0])} />
     );
     obj.patientcard = (
-      <PersonIcon onClick={(e) => getPatientCard(row[0], searchAllResult[0])} />
+      <span title={t("Patient Card")}><PersonIcon onClick={(e) => getPatientCard(row[0], searchAllResult[0])} /></span>
     );
 
     return obj;

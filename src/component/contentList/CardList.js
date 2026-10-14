@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { makeStyles } from '@material-ui/core/styles';
 import { useHistory } from "react-router-dom";
 import { red } from '@material-ui/core/colors';
@@ -145,11 +145,11 @@ function CardList({AccordionLabel, AccordionContent, AccordionDataObject, TrackE
               {/* <Customcaseslist row={row} viewType={row.viewType}></Customcaseslist> */}
             </CardContent>
             <CardActions disableSpacing className="cardactionfooter">
-              <IconButton aria-label="add to favorites" onClick={seeIndividualRecordClick}>
-                  <VisibilityIcon />
+              <IconButton aria-label="add to favorites" title={t("See Individual Record")} onClick={seeIndividualRecordClick}>
+                  <span title={t("See Individual Record")}><VisibilityIcon /></span>
                 </IconButton>
-                <IconButton aria-label="share" onClick={UpdateRecordClick}>
-                  <EditIcon />
+                <IconButton aria-label="share" title={t("Edit")} onClick={UpdateRecordClick}>
+                  <span title={t("Edit")}><EditIcon /></span>
                 </IconButton >
             </CardActions>
             

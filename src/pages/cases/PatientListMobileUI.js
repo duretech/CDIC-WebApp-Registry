@@ -158,12 +158,19 @@ const PatientListMobileUI = ({columns, data, itemsPerPage}) => {
                         color="primary" 
                         disableElevation 
                         className="infoviewmorebtn case-action-btn"
+                        title={
+                          key === "edit" ? t("Edit")
+                          : key === "view" ? t("Patient Dashboard")
+                          : key === "followup" ? t("Follow up")
+                          : key === "patientcard" ? t("Patient Card")
+                          : ""
+                        }
                         onClick={(e) => onClickHandler && onClickHandler(e)}
                       >
-                        {key === "edit" && <><EditIcon /> <span className="ml-10px"></span></>}
-                        {key === "view" && <><VisibilityIcon /><span className="ml-10px"></span></>}
-                        {key === "followup" && <><AssignmentTurnedInIcon /> <span className="ml-10px"></span></>}
-                        {key === "patientcard" && <><PortraitIcon /> <span className="ml-10px"></span></>}
+                        {key === "edit" && <><span title={t("Edit")}><EditIcon /></span> <span className="ml-10px"></span></>}
+                        {key === "view" && <><span title={t("Patient Dashboard")}><VisibilityIcon /></span><span className="ml-10px"></span></>}
+                        {key === "followup" && <><span title={t("Follow up")}><AssignmentTurnedInIcon /></span> <span className="ml-10px"></span></>}
+                        {key === "patientcard" && <><span title={t("Patient Card")}><PortraitIcon /></span> <span className="ml-10px"></span></>}
                       </Button>
                     );
                   })}
