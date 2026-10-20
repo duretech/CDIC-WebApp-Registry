@@ -4226,9 +4226,9 @@ if (fieldname.trim() === 'Waist - Hip Ratio') {
               }
             }
           }
-          if (userrolename && userrolename.toLowerCase() == superAdmin) {
+          /*if (userrolename && userrolename.toLowerCase() == superAdmin) {
             setValue(0);
-          }
+          }*/
         }
       } else {
         Promise.all(promises).then((responses) => {
@@ -4279,9 +4279,9 @@ if (fieldname.trim() === 'Waist - Hip Ratio') {
               }
             }
           }
-          if (userrolename && userrolename.toLowerCase() == superAdmin) {
+          /*if (userrolename && userrolename.toLowerCase() == superAdmin) {
             setValue(0);
-          }
+          }*/
         });
       }
 
@@ -7411,7 +7411,7 @@ const handleSaveTemplate = async () => {
                                               loadOptions={loadOptions}
                                               formatOptionLabel={formatMedicationOptionLabel}
                                               value={selectedOption}
-                                              placeholder={t("Search")}
+                                              //placeholder={t("Search")}
                                               onChange={(e) => {
                                                 if (e?.type == "Insulin") {
                                                   if (e.typeOfInsulin != "")

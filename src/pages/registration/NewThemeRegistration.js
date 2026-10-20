@@ -539,7 +539,7 @@ function Registration() {
                 programRules = {programRules}
                 programRulesVariables = {programRulesVariables}
                 dedupEnabled={ConfigurationFromServer.registrationForm.deDupEnabled}
-                searchEnabled = {userrolename && userrolename.toLowerCase() == superAdmin ? false : ConfigurationFromServer.registrationForm.searchEnabled}
+                searchEnabled = {ConfigurationFromServer.registrationForm.searchEnabled} //userrolename && userrolename.toLowerCase() == superAdmin ? false : 
                 relationShipId={relationshipId}
                 dataElementGroup={dataElementGroup}
                 geolocation={geolocation}
