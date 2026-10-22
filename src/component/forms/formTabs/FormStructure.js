@@ -151,8 +151,18 @@ import { EtLocalizationProvider } from "mui-ethiopian-datepicker";
 import cdicLogo from "../../../assets/images/cdic-logo.png";
 import PakMedicationDropdown from "../../PakMedicationDropdown.js";
 import {createFormAutoFocusRef,createFormAutoFocusRefForStage,useKeyboardAccessibility} from "../../fields/keyboardHelper.js";
+import {
+  collectMissingCoreFields,
+  currentSkipFieldId,
+  isCoreWarningSkipped,
+  listRegistrationFieldRecords,
+  listStageFieldRecords,
+  registrationFieldIdsInVisibleSections,
+  stageFieldIdsInVisibleSections,
+} from "./coreVariableValidation";
+import { CoreHintContext } from "./coreFieldHint";
 //last
-const { Form, Field, FormSpy, useFormState, useField } = ReactFinalForm;
+const { Form, Field, useFormState, useField } = ReactFinalForm;
 let enrollmentInputJson;
 const getTranslatedLabels = (stage) => {
   //for summary page
@@ -425,6 +435,40 @@ function SimpleTabs(props) {
   const [dataSummary, setSummaryNoData] = useState(false);
   const [resetData, setResetData] = useState(false);
   const [stageTabValue, setStageTabValue] = useState(false);
+  const coreDialogOpenRef = useRef(false);
+  const coreSubmitBypassRef = useRef(false);
+  const coreSubmitInProgressRef = useRef(false);
+  const coreWarningSkippedRef = useRef(false);
+  const [showCoreHints, setShowCoreHints] = useState(false);
+  useEffect(() => {
+    setShowCoreHints(false);
+  }, [value]);
+  useEffect(() => {
+    if (!showCoreHints) return;
+    const hints = Array.from(document.querySelectorAll(".core-field-hint")).filter(
+      (hint) => hint.style.display !== "none" && !hint.closest(".hide")
+    );
+    hints.forEach((hint) => {
+      const accordions = [];
+      let node = hint.parentElement;
+      while (node) {
+        if (node.classList && node.classList.contains("MuiAccordion-root")) {
+          accordions.push(node);
+        }
+        node = node.parentElement;
+      }
+      accordions.reverse().forEach((accordion) => {
+        if (!accordion.classList.contains("Mui-expanded")) {
+          const summary = accordion.querySelector(".MuiAccordionSummary-root");
+          if (summary) summary.click();
+        }
+      });
+    });
+    const scrollTimer = window.setTimeout(() => {
+      if (hints[0]) hints[0].scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 300);
+    return () => window.clearTimeout(scrollTimer);
+  }, [showCoreHints]);
   //this is for full calender
   const [fullCalendarEvents, setFullCalendarEvents] = useState([]);
   const [isFullCalenderPresentInStage, setIsFullCalenderPresentInStage] =
@@ -13515,8 +13559,214 @@ async function findMatchBeforeSearchCNIC(valuesToSave, currentInstanceId = null)
     });
   }
 
-  function onSubmit(values) {
+  function sectionIsVisible(sectionName, stageId) {
     try {
+      return shouldDisplaySection(
+        userrolename,
+        stageId,
+        sectionName,
+        "roleBasedSections"
+      );
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function getRegistrationSkipIds() {
+    const skip = [];
+    if (customfieldobj?.regRegisteredById) {
+      skip.push(customfieldobj.regRegisteredById);
+    }
+    const optionValues = (availableContactOptions || []).map(
+      (option) => option.value
+    );
+    optionValues.push("regPhoneNumberCodeId");
+    optionValues.forEach((key) => {
+      if (customfieldobj?.[key]) skip.push(customfieldobj[key]);
+    });
+    return skip;
+  }
+
+  function isUnrenderedStageField(stage, field, values) {
+    if (!stage || !field?.dataElement) return false;
+    const fieldId = field.dataElement.id;
+    if (
+      (stage.id == referralServiceStageId &&
+        values?.[clientTypeID] == Configuration?.ltbiLinkVariables?.index &&
+        fieldId != referToFacilityCenter &&
+        fieldId != selectReferralServiceId) ||
+      (stage.id == referralServiceStageId && fieldId == symptomsID)
+    ) {
+      return true;
+    }
+    if (
+      stage.id == adherenceTPTStageId &&
+      (fieldId == dateMedicineTakenId ||
+        fieldId == medicineTakenId ||
+        fieldId == medicineColorCodeId ||
+        fieldId == adherenceRemarkId ||
+        fieldId == missedDoseActionId ||
+        fieldId == dateforinpersonmeetingId)
+    ) {
+      return true;
+    }
+    if (
+      stage.id == adherenceTBStageId &&
+      (fieldId == reasonForMissedDoseID ||
+        fieldId == adherenceRemarkId ||
+        fieldId == missedDoseActionId ||
+        fieldId == dateforinpersonmeetingId)
+    ) {
+      return true;
+    }
+    if (
+      stage.id == tbTretmentInitiationStageId &&
+      field.dataElement.description == "TBAdherence_Interruption action"
+    ) {
+      return true;
+    }
+    if (
+      stage.id == tptIntiationStageId &&
+      missedAdherenceActionId &&
+      fieldId == missedAdherenceActionId
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  async function ensureCoreVariablesConfirmed(mode, values, stage) {
+    if (coreSubmitBypassRef.current) return true;
+    const program = programData?.programs?.[0];
+    const savedAttributes = trackentityInstanceDetails?.attributes || [];
+    const savedEvents =
+      trackentityInstanceDetails?.enrollments?.[0]?.events || [];
+    if (
+      isCoreWarningSkipped({
+        program,
+        attributes: savedAttributes,
+        events: savedEvents,
+        values,
+        sessionSkipped: coreWarningSkippedRef.current,
+      })
+    ) {
+      return true;
+    }
+    let candidates = [];
+    let skipFieldIds = [];
+    if (mode === "registration") {
+      const allowed = registrationFieldIdsInVisibleSections(
+        program,
+        sectionIsVisible
+      );
+      candidates = listRegistrationFieldRecords(program).filter((field) =>
+        allowed.has(field.id)
+      );
+      skipFieldIds = getRegistrationSkipIds();
+    } else {
+      const allowed = stageFieldIdsInVisibleSections(
+        stage,
+        sectionIsVisible,
+        subSectionJson,
+        userrolename
+      );
+      candidates = listStageFieldRecords(stage).filter(
+        (field) =>
+          allowed.has(field.id) &&
+          !isUnrenderedStageField(stage, field.fieldData, values)
+      );
+    }
+    const missing = collectMissingCoreFields({
+      mode,
+      candidates,
+      values,
+      programRules,
+      programRulesVariables,
+      dataElementGroup,
+      userRoleName: userrolename,
+      skipFieldIds,
+    });
+    for (let index = missing.length - 1; index >= 0; index--) {
+      let hiddenOnForm = false;
+      try {
+        const input = document.querySelector(
+          `[name="${CSS.escape(String(missing[index].id))}"]`
+        );
+        hiddenOnForm = !!(input && input.closest(".hide"));
+      } catch (e) {}
+      if (hiddenOnForm) missing.splice(index, 1);
+    }
+    if (!missing.length) return true;
+    if (coreDialogOpenRef.current) return false;
+    coreDialogOpenRef.current = true;
+    let skipFutureWarnings = false;
+    const skipChoice = document.createElement("label");
+    skipChoice.style.display = "flex";
+    skipChoice.style.alignItems = "center";
+    skipChoice.style.justifyContent = "center";
+    skipChoice.style.gap = "8px";
+    skipChoice.style.marginTop = "12px";
+    const skipCheckbox = document.createElement("input");
+    skipCheckbox.type = "checkbox";
+    skipCheckbox.addEventListener("change", () => {
+      skipFutureWarnings = skipCheckbox.checked;
+    });
+    skipChoice.appendChild(skipCheckbox);
+    skipChoice.appendChild(
+      document.createTextNode(t("Do not show this popup again"))
+    );
+    try {
+      const confirmed = await swal({
+        text: t(
+          "Some core variables have not been filled. Do you want to continue?"
+        ),
+        content: skipChoice,
+        icon: "warning",
+        buttons: {
+          cancel: {
+            text: t("Cancel"),
+            value: false,
+            visible: true,
+            closeModal: true,
+          },
+          confirm: {
+            text: t("OK"),
+            value: true,
+            visible: true,
+            closeModal: true,
+          },
+        },
+      });
+      if (confirmed === true) {
+        if (skipFutureWarnings) {
+          const fieldId = currentSkipFieldId(program, mode, stage);
+          if (fieldId) {
+            values[fieldId] = true;
+            coreWarningSkippedRef.current = true;
+          }
+        }
+        coreSubmitBypassRef.current = true;
+        setShowCoreHints(false);
+        return true;
+      }
+      setShowCoreHints(true);
+      return false;
+    } catch (e) {
+      return false;
+    } finally {
+      coreDialogOpenRef.current = false;
+    }
+  }
+
+  async function onSubmit(values) {
+    if (coreSubmitInProgressRef.current) return;
+    coreSubmitInProgressRef.current = true;
+    try {
+      const coreConfirmed = await ensureCoreVariablesConfirmed(
+        "registration",
+        values
+      );
+      if (!coreConfirmed) return;
       setGlobalSpinner(false);
       // Code to encrypt value
       // Object.keys(values).map(value => {
@@ -13747,6 +13997,9 @@ async function findMatchBeforeSearchCNIC(valuesToSave, currentInstanceId = null)
       //saveRegData(fieldValueWithAttribute, values)
     } catch (e) {
       setGlobalSpinner(false);
+    } finally {
+      coreSubmitInProgressRef.current = false;
+      coreSubmitBypassRef.current = false;
     }
   }
   // Code for Link Tab
@@ -22126,6 +22379,17 @@ function hydrateRadFromTemplate(template,values) {
     };
 
     async function onStageSubmit(values, index) {
+      if (coreSubmitInProgressRef.current) return;
+      coreSubmitInProgressRef.current = true;
+      try {
+        await submitCurrentStage(values, index);
+      } finally {
+        coreSubmitInProgressRef.current = false;
+        coreSubmitBypassRef.current = false;
+      }
+    }
+
+    async function submitCurrentStage(values, index) {
       if (currentStage.id == appointmentstageid) {
         const fromtimeId = customfieldobj.fromtime;
         const totimeId = customfieldobj.toTime;
@@ -22177,6 +22441,12 @@ function hydrateRadFromTemplate(template,values) {
           }
         }
       }
+      const coreConfirmed = await ensureCoreVariablesConfirmed(
+        "stage",
+        values,
+        currentStage
+      );
+      if (!coreConfirmed) return;
       if (values[patientStatus] == "Died") {
         history.push("/layout/home");
       }
@@ -24675,6 +24945,7 @@ function hydrateRadFromTemplate(template,values) {
   };
 
   return (
+    <CoreHintContext.Provider value={showCoreHints}>
     <div className={classes.root}>
       {activeCaseDetails != null &&
       activeCaseFormData != null &&
@@ -25605,6 +25876,7 @@ function hydrateRadFromTemplate(template,values) {
         <></>
       )}
     </div>
+    </CoreHintContext.Provider>
   );
 }
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react'
+import { FieldStructure } from '../forms/formTabs/coreFieldHint';
 import { OnChange } from "react-final-form-listeners";
 import axios from 'axios';
 import { useGlobalSpinnerActionsContext } from '../../context/GlobalSpinnerContext'
@@ -1042,9 +1043,12 @@ function InputFieldConfig(props) {
 
     return (
         <>
-            {fieldStructure != null ? fieldStructure : <> </>
-
-            }
+            <FieldStructure
+                fieldStructure={fieldStructure}
+                fieldData={fieldData}
+                values={values}
+                dataElementGroup={props.dataElementGroup}
+            />
         </>
     )
 }
@@ -1588,9 +1592,12 @@ function DateFieldConfig(props) {
 
     return (
         <>
-            {fieldStructure != null ? fieldStructure : <> </>
-
-            }
+            <FieldStructure
+                fieldStructure={fieldStructure}
+                fieldData={fieldData}
+                values={values}
+                dataElementGroup={props.dataElementGroup}
+            />
         </>
     )
 
@@ -1646,9 +1653,12 @@ function DateTimeFieldConfig(props) {
 
     return (
         <>
-            {fieldStructure != null ? fieldStructure : <> </>
-
-            }
+            <FieldStructure
+                fieldStructure={fieldStructure}
+                fieldData={fieldData}
+                values={values}
+                dataElementGroup={props.dataElementGroup}
+            />
         </>
     )
 
@@ -1704,9 +1714,12 @@ function AgeFieldConfig(props) {
 
     return (
         <>
-            {fieldStructure != null ? fieldStructure : <> </>
-
-            }
+            <FieldStructure
+                fieldStructure={fieldStructure}
+                fieldData={fieldData}
+                values={values}
+                dataElementGroup={props.dataElementGroup}
+            />
         </>
     )
 }
@@ -1763,9 +1776,12 @@ function PhoneNumberFieldConfig(props) {
 
     return (
         <>
-            {fieldStructure != null ? fieldStructure : <> </>
-
-            }
+            <FieldStructure
+                fieldStructure={fieldStructure}
+                fieldData={fieldData}
+                values={values}
+                dataElementGroup={props.dataElementGroup}
+            />
         </>
     )
 }
@@ -1821,9 +1837,12 @@ function EmailFieldConfig(props) {
 
     return (
         <>
-            {fieldStructure != null ? fieldStructure : <> </>
-
-            }
+            <FieldStructure
+                fieldStructure={fieldStructure}
+                fieldData={fieldData}
+                values={values}
+                dataElementGroup={props.dataElementGroup}
+            />
         </>
     )
 }
@@ -1960,9 +1979,12 @@ function BooleanFieldConfig(props) {
 
     return (
         <>
-            {fieldStructure != null ? fieldStructure : <> </>
-
-            }
+            <FieldStructure
+                fieldStructure={fieldStructure}
+                fieldData={fieldData}
+                values={values}
+                dataElementGroup={props.dataElementGroup}
+            />
         </>
     )
 }
@@ -2060,9 +2082,12 @@ function TimeFieldConfig(props) {
 
     return (
         <>
-            {fieldStructure != null ? fieldStructure : <> </>
-
-            }
+            <FieldStructure
+                fieldStructure={fieldStructure}
+                fieldData={fieldData}
+                values={values}
+                dataElementGroup={props.dataElementGroup}
+            />
         </>
     )
 
@@ -2677,9 +2702,12 @@ function IntegerConfig(props) {
 
     return (
         <>
-            {fieldStructure != null ? fieldStructure : <> </>
-
-            }
+            <FieldStructure
+                fieldStructure={fieldStructure}
+                fieldData={fieldData}
+                values={values}
+                dataElementGroup={props.dataElementGroup}
+            />
         </>
     )
 }
@@ -2738,9 +2766,12 @@ function TextAreaConfig(props) {
 
     return (
         <>
-            {fieldStructure != null ? fieldStructure : <> </>
-
-            }
+            <FieldStructure
+                fieldStructure={fieldStructure}
+                fieldData={fieldData}
+                values={values}
+                dataElementGroup={props.dataElementGroup}
+            />
         </>
     )
 }
@@ -2826,9 +2857,12 @@ function UserNameConfig(props) {
 
     return (
         <>
-            {fieldStructure != null ? fieldStructure : <> </>
-
-            }
+            <FieldStructure
+                fieldStructure={fieldStructure}
+                fieldData={fieldData}
+                values={values}
+                dataElementGroup={props.dataElementGroup}
+            />
         </>
     )
 }
@@ -2883,9 +2917,12 @@ function URLConfig(props) {
 
     return (
         <>
-            {fieldStructure != null ? fieldStructure : <> </>
-
-            }
+            <FieldStructure
+                fieldStructure={fieldStructure}
+                fieldData={fieldData}
+                values={values}
+                dataElementGroup={props.dataElementGroup}
+            />
         </>
     )
 }
@@ -3038,9 +3075,12 @@ function HandleOUOptions(props) {
     }, [location, localStorage.getItem("locale")])
     return (
         <>
-            {fieldStructure != null ? fieldStructure : <> </>
-
-            }
+            <FieldStructure
+                fieldStructure={fieldStructure}
+                fieldData={fieldData}
+                values={values}
+                dataElementGroup={props.dataElementGroup}
+            />
         </>
     )
 }
@@ -3233,9 +3273,12 @@ function ReferalConfig(props) {
 
     return (
         <>
-            {fieldStructure != null ? fieldStructure : <> </>
-
-            }
+            <FieldStructure
+                fieldStructure={fieldStructure}
+                fieldData={fieldData}
+                values={values}
+                dataElementGroup={props.dataElementGroup}
+            />
         </>
     )
 }
@@ -3715,9 +3758,12 @@ function MultiSelectConfig(props) {
 
     return (
         <>
-            {fieldStructure != null ? fieldStructure : <> </>
-
-            }
+            <FieldStructure
+                fieldStructure={fieldStructure}
+                fieldData={fieldData}
+                values={values}
+                dataElementGroup={props.dataElementGroup}
+            />
         </>
     )
 
@@ -3841,10 +3887,12 @@ function QrCodeScanner(props) {
 
     return (
         <>
-            {
-                fieldStructure != null ? fieldStructure : <> </>
-
-            }
+            <FieldStructure
+                fieldStructure={fieldStructure}
+                fieldData={fieldData}
+                values={values}
+                dataElementGroup={props.dataElementGroup}
+            />
         </>
     )
 }
@@ -3980,9 +4028,12 @@ function ImageFieldConfig(props) {
 
     return (
         <>
-            {fieldStructure != null ? fieldStructure : <> </>
-
-            }
+            <FieldStructure
+                fieldStructure={fieldStructure}
+                fieldData={fieldData}
+                values={values}
+                dataElementGroup={props.dataElementGroup}
+            />
         </>
     )
 }

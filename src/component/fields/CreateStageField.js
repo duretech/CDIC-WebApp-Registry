@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { FieldStructure } from "../forms/formTabs/coreFieldHint";
 import ReactDOM from "react-dom";
 import { OnChange } from "react-final-form-listeners";
 import axios from "axios";
@@ -1348,7 +1349,14 @@ function InputFieldConfig(props) {
     }
   }, [fieldType, optionSet, validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function DateFieldConfig(props) {
@@ -1804,7 +1812,14 @@ function DateFieldConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")],selectedDateethiopia);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function DateTimeFieldConfig(props) {
@@ -1885,7 +1900,14 @@ function DateTimeFieldConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function AgeFieldConfig(props) {
@@ -1965,7 +1987,14 @@ function AgeFieldConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function PhoneNumberFieldConfig(props) {
@@ -2049,7 +2078,14 @@ function PhoneNumberFieldConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function EmailFieldConfig(props) {
@@ -2118,7 +2154,14 @@ function EmailFieldConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function DefaultValueField(props) {
@@ -2261,7 +2304,14 @@ function BooleanFieldConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function TimeFieldConfig(props) {
@@ -2374,7 +2424,14 @@ function TimeFieldConfig(props) {
     }
   }, [validationResult, selectedTime, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function IntegerConfig(props) {
@@ -3971,7 +4028,14 @@ if (isNaN(hba1cValue) || hba1cValue <= 0) {
     }
   }, [validationResult, bmicondition, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function sanitizeNumber(input) {
@@ -4548,7 +4612,14 @@ const toggleListening = async () => {
     }
     return null;
   };
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function UserNameConfig(props) {
@@ -4660,7 +4731,14 @@ function UserNameConfig(props) {
     }
   }, [validationResult, dropdownOptions, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function URLConfig(props) {
@@ -4737,7 +4815,14 @@ function URLConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function HandleOUOptions(props) {
@@ -4914,7 +4999,14 @@ function HandleOUOptions(props) {
       }
     }
   }, [location, localStorage.getItem("locale")]);
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function ReferalConfig(props) {
@@ -5180,7 +5272,14 @@ function ReferalConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function MultiSelectConfig(props) {
@@ -5490,20 +5589,18 @@ function MultiSelectConfig(props) {
                     : null}
                   onChange={(newSelectedOptions) => {
                     const updatedSelections = newSelectedOptions || [];
-                    // Store only the selected values (IDs)
-                    values[DataElementGroup.id] = updatedSelections.map(
-                      (option) => option.value
-                    );
+                    const ids = updatedSelections.map((option) => option.value);
+                    input.onChange(ids);
+                    values[DataElementGroup.id] = ids;
                     sortedDataElements.map((field) => {
-                      if (values[DataElementGroup.id].includes(field.id)) {
+                      if (ids.includes(field.id)) {
                         values[field.id] = true;
                       } else {
                         values[field.id] = false;
                       }
                     });
                     setSelectedOptions([...updatedSelections]);
-                  }
-                  }
+                  }}
                   classNamePrefix="custom-Asyncselect"
                   styles={{
                     control: (base) => ({
@@ -5546,7 +5643,14 @@ function MultiSelectConfig(props) {
   // }, [values[DataElementGroup.id]]);
   useEffect(() => {}, [forceRender]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 function QrCodeScanner(props) {
   let fieldData = props.fieldData;
@@ -5661,7 +5765,14 @@ function QrCodeScanner(props) {
     }
   }, [showScannner, defaultValue, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 function ImageFieldConfig(props) {
   const [fileName, setFileName] = useState("No file chosen");
@@ -7365,7 +7476,14 @@ function ImageFieldConfig(props) {
     fieldURL
   ]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function Icd11SymptomsFieldConfig(props) {

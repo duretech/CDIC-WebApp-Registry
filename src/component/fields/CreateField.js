@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { FieldStructure } from "../forms/formTabs/coreFieldHint";
 import ReactDOM from "react-dom";
 import { connect } from "react-redux";
 import { HideCheckboxOptions } from "../../assets/data/hideCheckboxOnCondition";
@@ -1608,7 +1609,14 @@ function InputFieldConfig(props) {
     localStorage.getItem("locale"),
   ]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 // function DateFieldConfig(props) {
@@ -2161,7 +2169,14 @@ function DateFieldConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale"), selectedDateethiopia]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function DateTimeFieldConfig(props) {
@@ -2240,7 +2255,14 @@ function DateTimeFieldConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function AgeFieldConfig(props) {
@@ -2317,7 +2339,14 @@ function AgeFieldConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function PhoneNumberFieldConfig(props) {
@@ -2515,7 +2544,14 @@ function PhoneNumberFieldConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function EmailFieldConfig(props) {
@@ -2581,7 +2617,14 @@ function EmailFieldConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function DefaultValueField(props) {
@@ -2715,7 +2758,14 @@ function BooleanFieldConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function TimeFieldConfig(props) {
@@ -2778,7 +2828,14 @@ function TimeFieldConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function IntegerConfig(props) {
@@ -3313,7 +3370,14 @@ function IntegerConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function TextAreaConfig(props) {
@@ -3392,7 +3456,14 @@ function TextAreaConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function UserNameConfig(props) {
@@ -3447,7 +3518,14 @@ function UserNameConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function URLConfig(props) {
@@ -3523,7 +3601,14 @@ function URLConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function HandleOUOptions(props) {
@@ -3684,7 +3769,14 @@ function HandleOUOptions(props) {
       }
     }
   }, [location, localStorage.getItem("locale")]);
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function MultiSelectConfig(props) {
@@ -3804,7 +3896,14 @@ function MultiSelectConfig(props) {
     }
   }, [validationResult, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function QrCodeScanner(props) {
@@ -3939,7 +4038,14 @@ function QrCodeScanner(props) {
     }
   }, [showScannner, defaultValue, localStorage.getItem("locale")]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function ImageFieldConfig(props) {
@@ -4176,7 +4282,14 @@ function ImageFieldConfig(props) {
     localStorage.getItem("locale"),
   ]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function GoogleLocation(props) {
@@ -5006,7 +5119,14 @@ function GoogleLocation(props) {
     localStorage.getItem("locale"),
   ]);
 
-  return <>{fieldStructure != null ? fieldStructure : <> </>}</>;
+  return (
+    <FieldStructure
+      fieldStructure={fieldStructure}
+      fieldData={fieldData}
+      values={values}
+      dataElementGroup={props.dataElementGroup}
+    />
+  );
 }
 
 function CreateField(props) {
