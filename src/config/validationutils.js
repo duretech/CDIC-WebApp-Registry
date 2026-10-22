@@ -1765,8 +1765,9 @@ export const getHospitalAddress = () => {
 };
 
 export const findAndReturnDataElement = (descriptionValue,dataElementArray) => {
+    const wanted = String(descriptionValue || "").trim();
     let dataElement = _.find(dataElementArray, function(item) {
-        return item.dataElement.description == descriptionValue; 
+        return String(item?.dataElement?.description || "").trim() == wanted; 
     })
     return dataElement;
 }

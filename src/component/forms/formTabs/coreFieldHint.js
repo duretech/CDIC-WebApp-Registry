@@ -26,8 +26,18 @@ function appendCoreHint(node, hint, visible) {
     );
     return React.cloneElement(node, node.props, children);
   }
-  if (!isGridElement(node)) return node;
+  const isPlainDiv = node.type === "div";
+  if (!isGridElement(node) && !isPlainDiv) return node;
   const children = React.Children.toArray(node.props.children);
+  if (
+    children.some(
+      (child) =>
+        React.isValidElement(child) &&
+        String(child.props?.className || "").includes("core-field-hint")
+    )
+  ) {
+    return node;
+  }
   const className = [node.props.className, "core-field-hint-item"]
     .filter(Boolean)
     .join(" ");
@@ -42,6 +52,9 @@ function appendCoreHint(node, hint, visible) {
     </FormHelperText>
   );
   const last = children[children.length - 1];
+  if (isPlainDiv) {
+    return React.cloneElement(node, node.props, [...children, hintElement]);
+  }
   if (React.isValidElement(last) && last.type === "div") {
     const lastChildren = React.Children.toArray(last.props.children);
     return React.cloneElement(node, { className }, [

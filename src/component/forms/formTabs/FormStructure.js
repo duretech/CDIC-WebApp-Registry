@@ -154,6 +154,8 @@ import {createFormAutoFocusRef,createFormAutoFocusRefForStage,useKeyboardAccessi
 import {
   collectMissingCoreFields,
   currentSkipFieldId,
+  getCoreClassification,
+  getCoreHelpText,
   isCoreWarningSkipped,
   listRegistrationFieldRecords,
   listStageFieldRecords,
@@ -465,7 +467,20 @@ function SimpleTabs(props) {
       });
     });
     const scrollTimer = window.setTimeout(() => {
-      if (hints[0]) hints[0].scrollIntoView({ behavior: "smooth", block: "center" });
+      const current = Array.from(document.querySelectorAll(".core-field-hint")).filter(
+        (hint) => hint.style.display !== "none" && !hint.closest(".hide")
+      );
+      const target =
+        current.find((hint) => hint.closest(".innertabdivreg")) || current[0];
+      if (!target) return;
+      const scroller = target.closest(".innertabdivreg") || document.scrollingElement;
+      if (!scroller) return;
+      const top =
+        target.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top +
+        scroller.scrollTop -
+        24;
+      scroller.scrollTo({ top: Math.max(top, 0), behavior: "smooth" });
     }, 300);
     return () => window.clearTimeout(scrollTimer);
   }, [showCoreHints]);
@@ -8583,6 +8598,45 @@ const handleSaveTemplate = async () => {
                                       
                                       }
                                       </div>
+                                      {showCoreHints && (() => {
+                                        const nameId = insulinName || customfieldobj?.nameOfInsulin;
+                                        const nameElement = (stage.programStageDataElements || []).find(
+                                          (item) => item?.dataElement?.id === nameId
+                                        );
+                                        const nameHint = getCoreHelpText(
+                                          getCoreClassification(nameElement?.dataElement?.attributeValues)
+                                        );
+                                        const padHasMedication = [
+                                          ...(insulinTable || []),
+                                          ...(nonInsulinTable || []),
+                                          ...(medicationList || []),
+                                        ].some((row) =>
+                                          row &&
+                                          Object.keys(row).some((key) => {
+                                            if (key === "eventdetails" || key === "action") return false;
+                                            const cell = row[key];
+                                            return cell != null && String(cell).trim() !== "";
+                                          })
+                                        );
+                                        const nameValue = values?.[nameId];
+                                        const selectedName =
+                                          selectedOption?.value != null &&
+                                          String(selectedOption.value).trim() !== ""
+                                            ? selectedOption.value
+                                            : selectedOption?.label;
+                                        const nameFilled =
+                                          (selectedName != null &&
+                                            String(selectedName).trim() !== "") ||
+                                          (nameValue != null &&
+                                            nameValue !== "" &&
+                                            !(Array.isArray(nameValue) && nameValue.length === 0));
+                                        if (!nameHint || padHasMedication || nameFilled) return null;
+                                        return (
+                                          <p className="core-field-hint MuiFormHelperText-root" style={{ display: "block" }}>
+                                            {nameHint}
+                                          </p>
+                                        );
+                                      })()}
                                     </Grid>
                                     {/* {
                              renderStageField(
@@ -13641,15 +13695,14 @@ async function findMatchBeforeSearchCNIC(valuesToSave, currentInstanceId = null)
     const savedAttributes = trackentityInstanceDetails?.attributes || [];
     const savedEvents =
       trackentityInstanceDetails?.enrollments?.[0]?.events || [];
-    if (
-      isCoreWarningSkipped({
-        program,
-        attributes: savedAttributes,
-        events: savedEvents,
-        values,
-        sessionSkipped: coreWarningSkippedRef.current,
-      })
-    ) {
+    const coreWarningAlreadySkipped = isCoreWarningSkipped({
+      program,
+      attributes: savedAttributes,
+      events: savedEvents,
+      values,
+      sessionSkipped: coreWarningSkippedRef.current,
+    });
+    if (coreWarningAlreadySkipped) {
       return true;
     }
     let candidates = [];
@@ -13676,10 +13729,64 @@ async function findMatchBeforeSearchCNIC(valuesToSave, currentInstanceId = null)
           !isUnrenderedStageField(stage, field.fieldData, values)
       );
     }
+    const isManagementStage =
+      stage &&
+      (stage.id == managementStageId ||
+        String(stage.description || "").trim() === "Management");
+    const valuesForCore = isManagementStage ? { ...values } : values;
+    if (isManagementStage) {
+      const prescriptionRows = [
+        ...(insulinTable || []),
+        ...(nonInsulinTable || []),
+        ...(medicationList || []),
+      ].filter((row) => {
+        if (!row || typeof row !== "object") return false;
+        return Object.keys(row).some((key) => {
+          if (key === "eventdetails" || key === "action") return false;
+          const cell = row[key];
+          return cell != null && String(cell).trim() !== "";
+        });
+      });
+      if (prescriptionRows.length > 0) {
+        const coveredIds = [
+          ...Object.keys(insulinHeader || {}),
+          ...Object.keys(nonInsulinHeader || {}),
+          insulinName,
+          insulinType,
+          customfieldobj?.nameOfInsulin,
+          customfieldobj?.insulinType,
+          customfieldobj?.regimeTypeManagement,
+        ].filter(Boolean);
+        coveredIds.forEach((id) => {
+          if (
+            valuesForCore[id] == null ||
+            valuesForCore[id] === "" ||
+            (Array.isArray(valuesForCore[id]) && valuesForCore[id].length === 0)
+          ) {
+            valuesForCore[id] = true;
+          }
+        });
+      }
+      const selectedMedication =
+        selectedOption?.value != null && String(selectedOption.value).trim() !== ""
+          ? selectedOption.value
+          : selectedOption?.label;
+      if (selectedMedication != null && String(selectedMedication).trim() !== "") {
+        const nameId = insulinName || customfieldobj?.nameOfInsulin;
+        if (nameId) valuesForCore[nameId] = selectedMedication;
+      }
+      if (selectedOption && selectedOption.type && selectedOption.type != "Insulin") {
+        [insulinType, customfieldobj?.insulinType, regimeTypeMgmnt, customfieldobj?.regimeTypeManagement]
+          .filter(Boolean)
+          .forEach((id) => {
+            valuesForCore[id] = true;
+          });
+      }
+    }
     const missing = collectMissingCoreFields({
       mode,
       candidates,
-      values,
+      values: valuesForCore,
       programRules,
       programRulesVariables,
       dataElementGroup,
@@ -13694,7 +13801,11 @@ async function findMatchBeforeSearchCNIC(valuesToSave, currentInstanceId = null)
         );
         hiddenOnForm = !!(input && input.closest(".hide"));
       } catch (e) {}
-      if (hiddenOnForm) missing.splice(index, 1);
+      const shownInPrescriptionTable = Object.prototype.hasOwnProperty.call(
+        insulinHeader || {},
+        missing[index].id
+      );
+      if (hiddenOnForm && !shownInPrescriptionTable) missing.splice(index, 1);
     }
     if (!missing.length) return true;
     if (coreDialogOpenRef.current) return false;

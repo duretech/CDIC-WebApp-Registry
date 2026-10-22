@@ -235,12 +235,10 @@ export function stageFieldIdsInVisibleSections(
         if (deId) ids.add(deId);
       });
     });
-    if (sectionName !== "Medical Therapy") {
-      dataElements.forEach((dataElement) => {
-        const id = dataElement?.id || dataElement;
-        if (id) ids.add(id);
-      });
-    }
+    dataElements.forEach((dataElement) => {
+      const id = dataElement?.id || dataElement;
+      if (id) ids.add(id);
+    });
   });
   return ids;
 }

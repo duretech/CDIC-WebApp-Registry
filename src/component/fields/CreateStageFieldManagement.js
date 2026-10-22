@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react'
-import { FieldStructure } from '../forms/formTabs/coreFieldHint';
+import React, { useState, useEffect, useMemo, useContext } from 'react'
+import { FieldStructure, CoreHintContext } from '../forms/formTabs/coreFieldHint';
+import { getCoreClassification, getCoreHelpText } from '../forms/formTabs/coreVariableValidation';
 import { OnChange } from "react-final-form-listeners";
 import axios from 'axios';
 import { useGlobalSpinnerActionsContext } from '../../context/GlobalSpinnerContext'
@@ -183,6 +184,7 @@ function InputFieldConfig(props) {
     const [icons, setIcons] = useState(null)
     const [fieldStructure, setFieldStructure] = useState(null)
     const [validationResult, setValidationResult] = useState(null)
+    const showCoreHints = useContext(CoreHintContext)
     let OUJSON = props.OUJSON.organisationUnits
     let orgid = props.programorgid
     let ismaskable = props.ismaskable;
@@ -983,6 +985,16 @@ function InputFieldConfig(props) {
                     const isDisabledField =
                         (fieldData.dataElement.id === customfieldobj.regimeTypeManagement ||
                             fieldData.dataElement.id === customfieldobj.insulinType) && customProps.disabled;
+                    const hostHidden = String(customProps.className || "").split(/\s+/).includes("hide");
+                    const coreHintText = getCoreHelpText(
+                        getCoreClassification(fieldData?.dataElement?.attributeValues)
+                    );
+                    const rawValue = values?.[fieldData.dataElement.id];
+                    const rawEmpty =
+                        rawValue == null ||
+                        String(rawValue).trim() === "" ||
+                        (Array.isArray(rawValue) && rawValue.length === 0);
+                    const coreHintVisible = showCoreHints && !!coreHintText && rawEmpty && !hostHidden;
                     setFieldStructure(
                         //     <Grid
                         //     item
@@ -1014,6 +1026,11 @@ function InputFieldConfig(props) {
                                 className={customClassName}
                             // className={getTranslatedLabels(fieldData.dataElement) === 'Type of Medication' ? `${customClassName} customWidth` : customClassName}
                             />
+                            {coreHintVisible ? (
+                                <p className="core-field-hint MuiFormHelperText-root" style={{ display: "block" }}>
+                                    {coreHintText}
+                                </p>
+                            ) : null}
                         </div>
                     )
                 } else {
@@ -1039,7 +1056,7 @@ function InputFieldConfig(props) {
         }
 
 
-    }, [fieldType, optionSet, validationResult, localStorage.getItem("locale")])
+    }, [fieldType, optionSet, validationResult, showCoreHints, localStorage.getItem("locale")])
 
     return (
         <>
