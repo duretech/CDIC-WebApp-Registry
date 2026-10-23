@@ -322,6 +322,10 @@ export function findSkipCoreWarningFields(program) {
   };
 }
 
+export function hasRegistrationSkipField(program) {
+  return !!findSkipCoreWarningFields(program).registration;
+}
+
 export function currentSkipFieldId(program, mode, stage) {
   if (mode === "registration") {
     return findSkipCoreWarningFields(program).registration;
@@ -339,16 +343,15 @@ function recordId(record, key) {
 
 export function isCoreWarningSkipped({
   program,
-  attributes,
-  events,
-  values,
-  sessionSkipped,
+  savedAttributes,
+  savedRegistrationValues,
+  enrollments,
 } = {}) {
-  if (sessionSkipped) return true;
   const fields = findSkipCoreWarningFields(program);
-  const ids = [fields.registration, ...fields.stageFieldIds].filter(Boolean);
-  if (ids.some((id) => isSkipPreferenceValue(values?.[id]))) return true;
-  const registrationOn = (attributes || []).some(
+  const registrationOn = [
+    ...(Array.isArray(savedAttributes) ? savedAttributes : []),
+    ...(Array.isArray(savedRegistrationValues) ? savedRegistrationValues : []),
+  ].some(
     (item) =>
       fields.registration &&
       String(recordId(item, "attribute")) === String(fields.registration) &&
@@ -356,7 +359,15 @@ export function isCoreWarningSkipped({
   );
   if (registrationOn) return true;
   const stageIds = new Set(fields.stageFieldIds.map(String));
-  return (events || []).some((event) =>
+  const events = (enrollments || [])
+    .filter(
+      (enrollment) =>
+        !program?.id ||
+        !enrollment?.program ||
+        String(recordId(enrollment, "program")) === String(program.id)
+    )
+    .flatMap((enrollment) => enrollment?.events || []);
+  return events.some((event) =>
     (event?.dataValues || []).some(
       (item) =>
         stageIds.has(String(recordId(item, "dataElement"))) &&

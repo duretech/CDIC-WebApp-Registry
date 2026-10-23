@@ -156,6 +156,7 @@ import {
   currentSkipFieldId,
   getCoreClassification,
   getCoreHelpText,
+  hasRegistrationSkipField,
   isCoreWarningSkipped,
   listRegistrationFieldRecords,
   listStageFieldRecords,
@@ -440,7 +441,6 @@ function SimpleTabs(props) {
   const coreDialogOpenRef = useRef(false);
   const coreSubmitBypassRef = useRef(false);
   const coreSubmitInProgressRef = useRef(false);
-  const coreWarningSkippedRef = useRef(false);
   const [showCoreHints, setShowCoreHints] = useState(false);
   useEffect(() => {
     setShowCoreHints(false);
@@ -13692,15 +13692,12 @@ async function findMatchBeforeSearchCNIC(valuesToSave, currentInstanceId = null)
   async function ensureCoreVariablesConfirmed(mode, values, stage) {
     if (coreSubmitBypassRef.current) return true;
     const program = programData?.programs?.[0];
-    const savedAttributes = trackentityInstanceDetails?.attributes || [];
-    const savedEvents =
-      trackentityInstanceDetails?.enrollments?.[0]?.events || [];
+    if (!hasRegistrationSkipField(program)) return true;
     const coreWarningAlreadySkipped = isCoreWarningSkipped({
       program,
-      attributes: savedAttributes,
-      events: savedEvents,
-      values,
-      sessionSkipped: coreWarningSkippedRef.current,
+      savedAttributes: trackentityInstanceDetails?.attributes,
+      savedRegistrationValues: activeCaseFormData?.data?.dhisFormat,
+      enrollments: trackentityInstanceDetails?.enrollments,
     });
     if (coreWarningAlreadySkipped) {
       return true;
@@ -13851,10 +13848,7 @@ async function findMatchBeforeSearchCNIC(valuesToSave, currentInstanceId = null)
       if (confirmed === true) {
         if (skipFutureWarnings) {
           const fieldId = currentSkipFieldId(program, mode, stage);
-          if (fieldId) {
-            values[fieldId] = true;
-            coreWarningSkippedRef.current = true;
-          }
+          if (fieldId) values[fieldId] = true;
         }
         coreSubmitBypassRef.current = true;
         setShowCoreHints(false);
