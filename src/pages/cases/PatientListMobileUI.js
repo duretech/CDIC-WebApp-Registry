@@ -16,6 +16,7 @@ import VisibilityIcon from '@material-ui/icons/Visibility';
 import EditIcon from '@material-ui/icons/Edit';
 import AssignmentTurnedInIcon from '@material-ui/icons/AssignmentTurnedIn';
 import PortraitIcon from '@material-ui/icons/Portrait';
+import CloudUploadIcon from '@material-ui/icons/CloudUpload';
 import { red } from '@material-ui/core/colors';
 import { Trans, useTranslation } from "react-i18next";
 import _ from "lodash";
@@ -44,7 +45,7 @@ const useStyles = makeStyles((theme) => ({
   },
 }));
 
-const actionColumns = ["edit","view","followup","patientcard",];
+const actionColumns = ["edit", "view", "followup", "patientcard", "upload"];
 
 const PatientListMobileUI = ({columns, data, itemsPerPage}) => {
   console.log("data: ", columns, data);
@@ -131,7 +132,9 @@ const PatientListMobileUI = ({columns, data, itemsPerPage}) => {
                     !actionColumns.includes(col.name.toLowerCase()) && 
                     col.name !== "Patient Dashboard" && 
                     col.name !== "Follow up" && 
-                    col.name !== "Patient Card"
+                    col.name !== "Patient Card" &&
+                    col.name !== "Upload" &&
+                    col.name !== t("Upload")
                   )
                   .map((col, colIndex) => (
                     <p className="alerts_description_fields row-block" key={`${uniqueKey}-col-${colIndex}`}>
@@ -143,11 +146,13 @@ const PatientListMobileUI = ({columns, data, itemsPerPage}) => {
                 <p className="alerts_profilebtn_holder caselistviewbtnholder myClientsCaseList">
                   {actionColumns.map((key, btnIndex) => {
                     const element = item[key];
-                    const onClickHandler = element?.props?.onClick;
+                    const onClickHandler =
+                      element?.props?.onClick || element?.props?.children?.props?.onClick;
                      // SKIP conditions
                     if (
                       (key === "followup" && !_.find(columns, { name: "Follow up" })) ||
-                      (key === "view" && !_.find(columns, { name: "Patient Dashboard" }))
+                      (key === "view" && !_.find(columns, { name: "Patient Dashboard" })) ||
+                      (key === "upload" && !_.find(columns, (col) => col.name === "Upload" || col.name === t("Upload")))
                     ) {
                       return null;
                     }
@@ -163,6 +168,7 @@ const PatientListMobileUI = ({columns, data, itemsPerPage}) => {
                           : key === "view" ? t("Patient Dashboard")
                           : key === "followup" ? t("Follow up")
                           : key === "patientcard" ? t("Patient Card")
+                          : key === "upload" ? t("Upload")
                           : ""
                         }
                         onClick={(e) => onClickHandler && onClickHandler(e)}
@@ -171,6 +177,7 @@ const PatientListMobileUI = ({columns, data, itemsPerPage}) => {
                         {key === "view" && <><span title={t("Patient Dashboard")}><VisibilityIcon /></span><span className="ml-10px"></span></>}
                         {key === "followup" && <><span title={t("Follow up")}><AssignmentTurnedInIcon /></span> <span className="ml-10px"></span></>}
                         {key === "patientcard" && <><span title={t("Patient Card")}><PortraitIcon /></span> <span className="ml-10px"></span></>}
+                        {key === "upload" && <><span title={t("Upload")}><CloudUploadIcon /></span> <span className="ml-10px"></span></>}
                       </Button>
                     );
                   })}

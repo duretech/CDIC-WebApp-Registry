@@ -2263,6 +2263,20 @@ input.MuiInputBase-input {
 
 }
 
+/* Mobile patient card: keep every action icon, including Upload, on one row */
+.clientListMobileAccordion .alerts_profilebtn_holder.caselistviewbtnholder.myClientsCaseList {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+}
+
+.clientListMobileAccordion .alerts_profilebtn_holder.caselistviewbtnholder.myClientsCaseList button.case-action-btn {
+    flex: 1 1 0;
+    min-width: 0 !important;
+    margin-right: 0 !important;
+    padding: 8px 0 !important;
+}
+
 
 
 .fc {
