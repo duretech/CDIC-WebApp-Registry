@@ -23655,7 +23655,7 @@ function hydrateRadFromTemplate(template,values) {
                       </Grid>
 
                       {stage.programStageSections &&
-                      stage.programStageSections.length > 0
+                      stage.programStageSections.length > 0 && stage.id != patientProfileStageId
                         ? renderStageBySection(
                             stage,
                             values ? values : {},
@@ -23676,7 +23676,7 @@ function hydrateRadFromTemplate(template,values) {
                             stage.id 
                           }
                         >
-                          <div className={stage.id == summaryStageId ? "hide" : "accordion-column"}>
+                          <div className={stage.id == summaryStageId  || stage.id == patientProfileStageId ? "hide" : "accordion-column"}>
                             <Accordion
                               defaultExpanded={true}
                               className="section-accordion mb-30px"
