@@ -37,6 +37,9 @@ import CardContent from "@material-ui/core/CardContent";
 import IconButton from "@material-ui/core/IconButton";
 import CardHeader from "@material-ui/core/CardHeader";
 import AssignmentTurnedInIcon from "@material-ui/icons/AssignmentTurnedIn";
+import CloudUploadIcon from "@material-ui/icons/CloudUpload";
+import UploadLockerDialog from "../../component/uploadLocker/UploadLockerDialog";
+import { resolveUploadFields } from "../../component/uploadLocker/uploadEventUtils";
 // import { getHeaderNames,getDateFormat,getHeaderCheckSettings,checkColumn,checkRoleBasedAccess } from '../../config/validationutils'
 import { decryptData, encryptData } from "../../imon/encryption/AesEnc";
 import {
@@ -199,7 +202,24 @@ function Cases() {
   const [bmiZ, setBmiZ] = useState("");
   const [hba1c, setHba1c] = useState("");
   const [userrolename, setuserrolename] = React.useState(null);
+  const [uploadPatient, setUploadPatient] = useState(null);
   const isMobile = window.document.body.clientWidth < 800 || window.cordova;
+
+  const patientDashboardStage = React.useMemo(
+    () =>
+      progarmData?.programs?.[0]?.programStages?.find(
+        (stage) => stage.id === patientProfileStageId
+      ) || null,
+    [progarmData, patientProfileStageId]
+  );
+  const hasUploadField =
+    resolveUploadFields(patientDashboardStage).fileFields.length > 0;
+
+  const uploadIcon = (teiId) => (
+    <span title={t("Upload")}>
+      <CloudUploadIcon onClick={() => teiId && setUploadPatient({ teiId })} />
+    </span>
+  );
 
   async function getMetaData() {
     let metadata = await OfflineDb.getDataFromPouchDB("metaData");
@@ -395,6 +415,13 @@ function Cases() {
       defaultHeaders.push({
         name: t("Follow up"),
         selector: (row) => titled(row.followup, t("Follow up")),
+      });
+    }
+
+    if (progarmData && sessionUserBoValue && patientProfileStageId && hasUploadField && stageAccessCheck(patientProfileStageId)) {
+      defaultHeaders.push({
+        name: t("Upload"),
+        selector: (row) => titled(row.upload, t("Upload")),
       });
     }
 
@@ -752,6 +779,7 @@ function getCasesList(param) {
               }}
             /></span>
           );
+          obj.upload = uploadIcon(row[0]);
           obj["view"] = (
             <span title={t("Patient Dashboard")}><VisibilityIcon
               onClick={(e) => {
@@ -1117,6 +1145,7 @@ function getCasesList(param) {
                 }}
               /></span>
             );
+            obj.upload = uploadIcon(row && row[`instanceuid`] ? row[`instanceuid`] : null);
             
             obj["view"] = (
               <span title={t("Patient Dashboard")}><VisibilityIcon
@@ -1772,6 +1801,7 @@ const transformRowsToTableData = (rows) => {
     //if (!isMobile) {
       obj.edit = <span title={t("Edit")}><EditIcon onClick={(e) => UpdateRecordClick(e, ele.instanceuid)} /></span>;
       obj.followup = <span title={t("Follow up")}><AssignmentTurnedInIcon onClick={(e) => directToExamination(ele.instanceuid)} /></span>;
+      obj.upload = uploadIcon(ele.instanceuid);
       obj.view = <span title={t("Patient Dashboard")}><VisibilityIcon onClick={(e) => directToSummary(ele.instanceuid)} /></span>;
       obj.cdv = <LocalHospitalIcon onClick={(e) => getCVDRisk(ele.instanceuid, searchAllResult[0])} />;
       obj.patientcard = <span title={t("Patient Card")}><PersonIcon onClick={(e) => getPatientCard(ele.instanceuid, searchAllResult[0])} /></span>;
@@ -1913,6 +1943,7 @@ const updatePatientName_old = (patientnameinput) => {
             onClick={(e) => directToExamination(ele[0])}
           /></span>
         );
+        obj.upload = uploadIcon(ele[0]);
         obj.view = (
           <span title={t("Patient Dashboard")}><VisibilityIcon
             onClick={(e) => {
@@ -1988,6 +2019,7 @@ const updatePatientName_old = (patientnameinput) => {
               onClick={(e) => UpdateRecordClick(e, ele[0])}
             /></span>
           );
+          obj.upload = uploadIcon(ele[0]);
           obj.view = (
             <span title={t("Patient Dashboard")}><VisibilityIcon
             //         onClick={(e) =>
@@ -2118,6 +2150,7 @@ const buildTableRows = (list) => {
     obj.followup = (
       <span title={t("Follow up")}><AssignmentTurnedInIcon onClick={(e) => directToExamination(row[0])} /></span>
     );
+    obj.upload = uploadIcon(row[0]);
     obj.view = (
       <span title={t("Patient Dashboard")}><VisibilityIcon onClick={(e) => directToSummary(row[0])} /></span>
     );
@@ -2406,6 +2439,17 @@ const buildTableRows = (list) => {
         <></>
       )}
       {openPatientCard && trackedEntityInstanceId ? renderPatientCard() : <></>}
+      {patientDashboardStage && hasUploadField && sessionUserBoValue && (
+        <UploadLockerDialog
+          open={!!uploadPatient}
+          teiId={uploadPatient?.teiId}
+          stage={patientDashboardStage}
+          programData={progarmData}
+          userBO={sessionUserBoValue}
+          Configuration={Configuration}
+          onClose={() => setUploadPatient(null)}
+        />
+      )}
     </section>
   );
 }

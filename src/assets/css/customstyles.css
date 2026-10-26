@@ -13001,5 +13001,245 @@ body.theme_red .searchformcontainer .patient-filter .MuiFormControl-root{
   to { transform: rotate(360deg); }
 }
 
+/* Upload to locker dialog */
+.upload-locker-dialog .MuiDialog-paper {
+  border-radius: 4px;
+  overflow: hidden;
+  font-family: inherit;
+}
+.upload-locker-dialog .upload-locker-header {
+  background: #001b5e;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 16px 22px;
+}
+.upload-locker-dialog .upload-locker-body {
+  padding: 26px 26px 8px;
+}
+.upload-locker-dialog .upload-locker-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.upload-locker-dialog .upload-locker-dropzone {
+  border: 2px dashed #a9bfdc;
+  border-radius: 8px;
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  background: #fff;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.upload-locker-dialog .upload-locker-dropzone:focus-visible,
+.upload-locker-dialog .upload-locker-dropzone.drag-active {
+  outline: none;
+  border-color: #3b6fd4;
+  background: #f3f7fd;
+}
+.upload-locker-dialog .upload-locker-dropzone.has-error {
+  border-color: #d32f2f;
+}
+.upload-locker-dialog .upload-locker-dropzone-text {
+  font-size: 14px;
+  color: #555;
+}
+.upload-locker-dialog .upload-locker-browse {
+  color: #0a84c6;
+  font-weight: 700;
+}
+.upload-locker-dialog .upload-locker-dropzone-hint {
+  font-size: 12px;
+  color: #666;
+  margin-top: 6px;
+}
+.upload-locker-dialog .upload-locker-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  color: #333;
+  cursor: default;
+}
+.upload-locker-dialog .upload-locker-file-name {
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.upload-locker-dialog .upload-locker-file-remove {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #777;
+  display: flex;
+  padding: 2px;
+}
+.upload-locker-dialog .upload-locker-error {
+  color: #d32f2f;
+  font-size: 12px;
+  margin-top: 6px;
+}
+.upload-locker-dialog .upload-locker-fields {
+  margin-top: 14px;
+}
+
+/* Same label + input geometry for DHIS2 text inputs and MUI date pickers so columns line up */
+.upload-locker-dialog .upload-locker-fields label[data-test$="-label"],
+.upload-locker-dialog .upload-locker-date-field .MuiInputLabel-formControl {
+  position: static !important;
+  transform: none !important;
+  display: block;
+  margin: 0 0 8px !important;
+  padding: 0 !important;
+  line-height: 20px !important;
+}
+.upload-locker-dialog .upload-locker-fields div[data-test$="-content"] {
+  margin-top: 0 !important;
+}
+.upload-locker-dialog .upload-locker-date-field label + .MuiInput-formControl {
+  margin-top: 0 !important;
+}
+.upload-locker-dialog .upload-locker-fields div.input {
+  width: 100%;
+}
+.upload-locker-dialog .upload-locker-fields div.input > input {
+  width: 100%;
+  flex: 1 1 auto;
+}
+/* DHIS2 adds class "error" to the input itself, which picks up the global .error message styles */
+.upload-locker-dialog .upload-locker-fields div.input > input.error {
+  margin: 0;
+  font-size: 14px;
+}
+/* Error state is shown by the red border and message; the inline status icon would shrink the input */
+.upload-locker-dialog .upload-locker-fields div.input > :not(input) {
+  display: none !important;
+}
+.upload-locker-dialog .upload-locker-fields [data-test$="-validation"],
+.upload-locker-dialog .upload-locker-date-field .MuiFormHelperText-root {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* Report date: full-width stage date picker with a calendar icon */
+.upload-locker-dialog .upload-locker-date-field .MuiFormControl-root {
+  width: 100%;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.upload-locker-dialog .upload-locker-date-field .MuiInputBase-root {
+  cursor: pointer;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23555'%3E%3Cpath d='M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 20px 20px !important;
+}
+.upload-locker-dialog .upload-locker-date-field .MuiInputBase-input {
+  cursor: pointer;
+}
+
+/* The shared radio renderer's reset button is not used in the upload modal */
+.upload-locker-dialog .upload-locker-chip-field .MuiGrid-grid-xs-1 {
+  display: none;
+}
+.upload-locker-dialog .upload-locker-chip-field .MuiGrid-grid-xs-11 {
+  max-width: 100%;
+  flex-basis: 100%;
+}
+
+/* Document type option set rendered as pill chips */
+.upload-locker-dialog .upload-locker-chip-field .MuiFormGroup-root {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+.upload-locker-dialog .upload-locker-chip-field .MuiFormControlLabel-root {
+  margin: 0;
+}
+.upload-locker-dialog .upload-locker-chip-field .MuiRadio-root {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+}
+.upload-locker-dialog .upload-locker-chip-field .MuiFormControlLabel-label {
+  display: inline-block;
+  border: 1px solid #c7c7c7;
+  border-radius: 20px;
+  padding: 7px 16px;
+  font-size: 14px !important;
+  color: #333 !important;
+  background: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.upload-locker-dialog .upload-locker-chip-field .MuiRadio-root.Mui-checked + .MuiFormControlLabel-label {
+  background: #3b6fd4;
+  border-color: #3b6fd4;
+  color: #fff !important;
+}
+.upload-locker-dialog .upload-locker-chip-field .MuiRadio-root.Mui-focusVisible + .MuiFormControlLabel-label {
+  box-shadow: 0 0 0 2px rgba(59, 111, 212, 0.35);
+}
+
+.upload-locker-dialog .upload-locker-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 36px;
+  padding: 16px 26px 22px;
+}
+.upload-locker-dialog .upload-locker-cancel,
+.upload-locker-dialog .upload-locker-actions .regformsubmitbtn {
+  min-width: 110px;
+  height: 44px;
+  border-radius: 22px !important;
+  font-size: 15px;
+  cursor: pointer;
+  padding: 0 24px !important;
+  border: none;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.upload-locker-dialog .upload-locker-cancel {
+  background: #dcdcdc;
+  color: #001b5e;
+}
+.upload-locker-dialog .upload-locker-actions .regformsubmitbtn {
+  margin-right: 0 !important;
+}
+.upload-locker-dialog .upload-locker-actions .regformsubmitbtn,
+.upload-locker-dialog .upload-locker-actions .regformsubmitbtn .MuiButton-label {
+  color: #fff !important;
+  font-size: 15px;
+  line-height: 1;
+}
+.upload-locker-dialog .upload-locker-cancel:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+@media (max-width: 600px) {
+  .upload-locker-dialog .upload-locker-body {
+    padding: 18px 16px 4px;
+  }
+  .upload-locker-dialog .upload-locker-actions {
+    gap: 16px;
+    padding: 14px 16px 18px;
+  }
+}
+
 
 
