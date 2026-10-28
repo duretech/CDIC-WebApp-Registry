@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import TextField from "@material-ui/core/TextField";
 import MenuItem from "@material-ui/core/MenuItem";
 import Autocomplete from "@material-ui/lab/Autocomplete";
+import { Accordion, AccordionDetails, AccordionSummary, Typography } from "@mui/material";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useTranslation } from "react-i18next";
 import { ALL_PATIENTS, ALL_TYPES, countActiveFilters } from "./filterRecords";
 
@@ -19,15 +21,16 @@ function RecordsFilters({ filters, patients, types, onChange, onClear }) {
   const selectedPatient = options.find((item) => item.key === filters.patient) || options[0];
 
   return (
-    <section className="records-repository-card">
-      <div className="records-repository-card-head">
-        <h2>{t("Filters")}</h2>
+    <Accordion className="records-repository-filter-accordion" defaultExpanded={false}>
+      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+        <Typography variant="subtitle1">{t("Filters")}</Typography>
         {active > 0 ? (
           <span className="records-repository-badge hide">
             {t("{{total}} active", { total: active })}
           </span>
         ) : null}
-      </div>
+      </AccordionSummary>
+      <AccordionDetails>
       <div className="records-repository-filter-grid">
         <label>
           <span>{t("Patient")}</span>
@@ -102,7 +105,8 @@ function RecordsFilters({ filters, patients, types, onChange, onClear }) {
           </button>
         </div>
       </div>
-    </section>
+      </AccordionDetails>
+    </Accordion>
   );
 }
 

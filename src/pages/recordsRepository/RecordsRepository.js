@@ -9,6 +9,7 @@ import FooterMenu from "../../component/layout/FooterMenu";
 import "../../assets/css/customstyles.css";
 import { getDocumentTypeOptions, getRecordFile, getRecords } from "../../services/recordsRepositoryService";
 import RecordsFilters from "./RecordsFilters";
+import RecordsPagination from "./RecordsPagination";
 import RecordsTable from "./RecordsTable";
 import RecordPreviewModal from "./RecordPreviewModal";
 import {
@@ -27,6 +28,8 @@ function RecordsRepository() {
   const [filters, setFilters] = useState(defaultFilters);
   const [documentTypes, setDocumentTypes] = useState([]);
   const [preview, setPreview] = useState(null);
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
 
   useEffect(() => {
     let active = true;
@@ -64,14 +67,24 @@ function RecordsRepository() {
     () => filterRecords(records, filters, search, documentTypes),
     [records, filters, search, documentTypes]
   );
+  const pageCount = Math.max(1, Math.ceil(visible.length / rowsPerPage));
+  const currentPage = Math.min(page, pageCount);
+  const pageRows = visible.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage);
 
   const updateFilter = (key, value) => {
+    setPage(1);
     setFilters((current) => ({ ...current, [key]: value }));
   };
 
   const clearFilters = () => {
+    setPage(1);
     setFilters(defaultFilters);
     setSearch("");
+  };
+
+  const changeRowsPerPage = (size) => {
+    setPage(1);
+    setRowsPerPage(size);
   };
 
   const showError = (message) => {
@@ -114,7 +127,10 @@ function RecordsRepository() {
           variant="outlined"
           placeholder={t("Search by patient, UIC or file name")}
           value={search}
-          onChange={(event) => setSearch(event.target.value)}
+          onChange={(event) => {
+            setPage(1);
+            setSearch(event.target.value);
+          }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
@@ -131,12 +147,25 @@ function RecordsRepository() {
         onChange={updateFilter}
         onClear={clearFilters}
       />
+      <div className="records-repository-results">
+      <div className="records-repository-table-block">
       <RecordsTable
-        records={loading || loadError ? [] : visible}
+        records={loading || loadError ? [] : pageRows}
         emptyMessage={emptyMessage}
         onView={setPreview}
         onDownload={downloadRecord}
       />
+      </div>
+      {visible.length > 0 && !loading && !loadError ? (
+        <RecordsPagination
+          page={currentPage}
+          rowsPerPage={rowsPerPage}
+          total={visible.length}
+          onPageChange={setPage}
+          onRowsPerPageChange={changeRowsPerPage}
+        />
+      ) : null}
+      </div>
       {preview ? (
         <RecordPreviewModal
           record={preview}

@@ -11866,7 +11866,8 @@ body.theme_red .searchtabmaindiv.searchMainSection {
         margin-bottom: 16px !important;
     }
 
-    body.theme_red.theme_novo .myclientspage.searchtabmaindiv {
+    body.theme_red.theme_novo .myclientspage.searchtabmaindiv,
+    body.theme_red.theme_novo .records-repository-page.searchtabmaindiv {
         height: calc(100vh - 138px) !important;
         padding-top: 86px !important;
     }
@@ -12290,7 +12291,8 @@ body.theme_red .searchtabmaindiv.searchMainSection {
 }
 
 @media (min-width:1180px) and (max-width:1182px) {
-    body.theme_red.theme_novo .myclientspage.searchtabmaindiv {
+    body.theme_red.theme_novo .myclientspage.searchtabmaindiv,
+    body.theme_red.theme_novo .records-repository-page.searchtabmaindiv {
         height: calc(100vh - 133px) !important;
         padding-top: 78px !important;
     }
@@ -13259,7 +13261,7 @@ body.theme_red .searchformcontainer .patient-filter .MuiFormControl-root{
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
-  background: #f5f7fb;
+  background: #fff;
   color: #1d2433;
 }
 .records-repository-page .bottomnavbar {
@@ -13270,9 +13272,34 @@ body.theme_red .searchformcontainer .patient-filter .MuiFormControl-root{
   z-index: 2;
   width: 100%;
 }
+.records-repository-page.searchcustombg,
+.theme_blue .records-repository-page.searchcustombg {
+  display: block;
+  height: calc(100vh - 94px) !important;
+  min-height: calc(100vh - 94px);
+  padding-top: 74px !important;
+  overflow-y: auto;
+  background: #fff !important;
+}
+body.theme_red .records-repository-page.searchtabmaindiv {
+  height: calc(100vh - 153px) !important;
+  min-height: calc(100vh - 153px);
+  padding-top: 70px !important;
+}
+body.theme_red.theme_novo .records-repository-page.searchtabmaindiv {
+  height: calc(100vh - 60px) !important;
+  min-height: calc(100vh - 60px);
+  padding-top: 86px !important;
+}
 .records-repository-page .records-repository-content {
+  display: block;
   box-sizing: border-box;
+  min-height: 100%;
   padding: 0 24px 24px;
+  background: #fff;
+}
+.records-repository-results {
+  display: block;
 }
 .records-repository-page .searchformheading {
   margin-top: 0 !important;
@@ -13295,23 +13322,59 @@ body.theme_red .records-repository-page .searchformcontainer .MuiFormControl-roo
   background: #fff;
   border-radius: 8px;
 }
-.records-repository-card {
-  margin-bottom: 18px;
-  padding: 18px 20px 14px;
-  background: #fff;
+.records-repository-filter-accordion {
+  margin-bottom: 18px !important;
   border: 1px solid #e4e8f0;
-  border-radius: 10px;
+  border-radius: 4px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12) !important;
 }
-.records-repository-card-head {
-  display: flex;
+.records-repository-filter-accordion:before {
+  display: none;
+}
+.records-repository-filter-accordion .MuiAccordionSummary-root {
+  min-height: 36px !important;
+  padding: 0 12px 0 16px !important;
+  background: #001965 !important;
+  color: #fff !important;
+}
+.records-repository-filter-accordion .MuiAccordionSummary-content {
+  margin: 0 !important;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
 }
-.records-repository-card-head h2 {
-  margin: 0;
-  font-size: 16px;
-  color: #12366f;
+.records-repository-filter-accordion .MuiAccordionSummary-content .MuiTypography-root {
+  color: inherit !important;
+  font-weight: 700;
+}
+.records-repository-filter-accordion .MuiAccordionSummary-expandIconWrapper,
+.records-repository-filter-accordion .MuiAccordionSummary-expandIcon {
+  color: inherit !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  margin-right: 0;
+  padding: 0;
+}
+.records-repository-filter-accordion .MuiAccordionSummary-expandIconWrapper svg,
+.records-repository-filter-accordion .MuiAccordionSummary-expandIcon svg {
+  fill: currentColor !important;
+  color: inherit !important;
+  width: 24px !important;
+  height: 24px !important;
+  display: block !important;
+}
+body.theme_red.theme_novo .records-repository-page .records-repository-filter-accordion .MuiAccordionSummary-root,
+body.theme_red.theme_novo .records-repository-page .records-repository-filter-accordion .MuiAccordionSummary-root.Mui-expanded {
+  background-color: var(--var-snow-white) !important;
+  color: var(--var-true-blue) !important;
+}
+body.theme_red .records-repository-page .searchformcontainer .records-repository-filter-accordion.MuiPaper-root.MuiAccordion-root .MuiAccordionDetails-root,
+body.theme_blue .records-repository-page .searchformcontainer .records-repository-filter-accordion.MuiPaper-root.MuiAccordion-root .MuiAccordionDetails-root,
+.records-repository-filter-accordion .MuiAccordionDetails-root {
+  display: block;
+  padding: 16px 20px 14px !important;
 }
 .records-repository-badge {
   padding: 2px 8px;
@@ -13354,6 +13417,15 @@ body.theme_red .records-repository-page .searchformcontainer .MuiFormControl-roo
   box-sizing: border-box;
   padding-top: 0;
   padding-bottom: 0;
+  padding-left: 14px;
+}
+.records-repository-filter-grid input[type="date"].MuiOutlinedInput-input {
+  padding-left: 14px !important;
+}
+.records-repository-filter-grid input[type="date"]::-webkit-datetime-edit,
+.records-repository-filter-grid input[type="date"]::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+  margin: 0;
 }
 .records-repository-filter-grid .MuiSelect-select.MuiSelect-select {
   height: 40px;
@@ -13406,6 +13478,75 @@ body.theme_red.theme_novo .records-repository-clear {
   background: #fff;
   border: 1px solid #e4e8f0;
   border-radius: 10px;
+}
+.records-repository-table-block {
+  display: block;
+  height: auto;
+  background: #fff;
+  border: 1px solid #e4e8f0;
+  border-radius: 10px;
+  overflow: visible;
+}
+.records-repository-table-block .records-repository-table-wrap {
+  overflow-x: auto;
+  overflow-y: visible;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+}
+.records-repository-pagination {
+  display: flex;
+  flex: 0 0 52px;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: auto;
+  height: 52px;
+  min-height: 52px;
+  max-height: 52px;
+  margin: 8px 0 0 25px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: rgba(0, 0, 0, 0.54);
+  font-size: 13px;
+}
+.records-repository-pagination select {
+  margin: 0 32px 0 8px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.records-repository-pagination-range {
+  margin-right: 8px;
+}
+.records-repository-pagination button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(0, 0, 0, 0.54);
+  cursor: pointer;
+}
+.records-repository-pagination button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.records-repository-pagination button svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
 }
 .records-repository-table {
   width: 100%;
