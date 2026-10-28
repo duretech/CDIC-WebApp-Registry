@@ -144,7 +144,7 @@ export function normalizeRecord(row, index) {
     .filter(Boolean)
     .join(" ") || asText(pick(row, PATIENT_KEYS));
   const normalized = {
-    id: asText(row.id || row.uid) || fileResourceId || String(index),
+    id: `${asText(row.id || row.uid) || fileResourceId || "row"}-${index}`,
     fileName: asText(pick(row, FILE_NAME_KEYS)),
     patientName,
     uic: asText(pick(row, UIC_KEYS)),

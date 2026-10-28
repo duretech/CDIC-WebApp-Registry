@@ -3,7 +3,11 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDownload, faEye } from "@fortawesome/free-solid-svg-icons";
 import { useTranslation } from "react-i18next";
 
-function RecordsTable({ records, emptyMessage, onView, onDownload }) {
+function rowKey(record, index) {
+  return `${record.eventUid || ""}:${record.dataElementUid || ""}:${record.id}:${index}`;
+}
+
+function RecordsTable({ records, listKey, emptyMessage, onView, onDownload }) {
   const { t } = useTranslation();
 
   return (
@@ -20,13 +24,13 @@ function RecordsTable({ records, emptyMessage, onView, onDownload }) {
             <th className="records-repository-action">{t("Download")}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody key={listKey || "records"}>
           {records.length === 0 ? (
-            <tr>
+            <tr key="empty">
               <td colSpan="7" className="records-repository-empty">{emptyMessage}</td>
             </tr>
-          ) : records.map((record) => (
-            <tr key={record.id}>
+          ) : records.map((record, index) => (
+            <tr key={rowKey(record, index)}>
               <td>{record.fileName}</td>
               <td>{record.patientName}</td>
               <td>{record.uic}</td>
