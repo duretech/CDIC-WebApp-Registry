@@ -65,6 +65,7 @@ import Followup from "../pages/followup/followup";
 import DatsetManagement from "../pages/dataEntry/DatsetManagement"
 
 import Appointments from "../component/appointments/Appointments";
+import RecordsRepository from "../pages/recordsRepository/RecordsRepository";
 import PdfPreviewPage from "../component/pdfComponent/PdfPreviewPage";
 import { useEffect } from "react";
 import ExternalLink from "../component/help/ExternalLink";
@@ -434,6 +435,12 @@ const routes = [
  
   component: PdfPreviewPage, // you’ll create this component below
 },
+  {
+    path: "/layout/records-repository",
+    name: "Records Repository",
+    displayName: "Records Repository",
+    component: RecordsRepository,
+  },
   {
     redirect: true,
     // default: "/layout/home",

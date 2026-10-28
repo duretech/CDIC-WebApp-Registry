@@ -6,6 +6,7 @@ import Drawer from "@material-ui/core/Drawer";
 import { Link } from "react-router-dom";
 import { MenuItem, Menu } from "@dhis2/ui";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { resolveMenuIcons } from "./menuIcons";
 import PersonIcon from "@material-ui/icons/Person";
 import {
   faHome,
@@ -44,7 +45,8 @@ import {
   faBuilding,
   faCubes,
   faChalkboardTeacher,
-  faQuestionCircle
+  faQuestionCircle,
+  faFolder
 } from "@fortawesome/free-solid-svg-icons";
 import { connect } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -89,7 +91,7 @@ function SidebarNew({
   const { t, i18n } = useTranslation();
   const classes = useStyles();
   const history = useHistory();
-  const icons = {
+  const icons = resolveMenuIcons({
     faHome,
     faUserPlus,
     faSearch,
@@ -126,8 +128,9 @@ function SidebarNew({
     faBuilding,
     faCubes,
     faChalkboardTeacher,
-    faQuestionCircle
-  };
+    faQuestionCircle,
+    faFolder
+  });
   var self = this;
 
   const [state, setState] = React.useState({

@@ -36,6 +36,7 @@ import {
 import OfflineDb from "../../db";
 import TextField from '@mui/material/TextField';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { resolveMenuIcons } from "../../component/layout/menuIcons";
 import {
   faHome,
   faUserPlus,
@@ -76,7 +77,8 @@ import {
   faChalkboardTeacher,
   faArrowRight,
   faHandsHelping,
-  faQuestionCircle
+  faQuestionCircle,
+  faFolder
 
 
 } from "@fortawesome/free-solid-svg-icons";
@@ -310,7 +312,7 @@ function NewThemeHomePage(props) {
 
 
 
-  const icons = {
+  const icons = resolveMenuIcons({
     faHome,
     faUserPlus,
     faSearch,
@@ -345,8 +347,9 @@ function NewThemeHomePage(props) {
     faChalkboardTeacher,
     faArrowRight,
     faHandsHelping,
-    faQuestionCircle
-  };
+    faQuestionCircle,
+    faFolder
+  });
 
   const rows = [
     { name: "Insulin pump", type: "Intermediate acting insulin", insulinname: "Humuline", frequency: "3 times a day", beforemeal: "Before Meal", course: "60", doses: "12-14-16" },
