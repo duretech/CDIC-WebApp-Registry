@@ -216,7 +216,7 @@ function Cases() {
     resolveUploadFields(patientDashboardStage).fileFields.length > 0;
 
   const uploadIcon = (teiId) => (
-    <span title={t("Upload")}>
+    <span title={t("File Upload")}>
       <CloudUploadIcon onClick={() => teiId && setUploadPatient({ teiId })} />
     </span>
   );
@@ -420,8 +420,8 @@ function Cases() {
 
     if (progarmData && sessionUserBoValue && patientProfileStageId && hasUploadField && stageAccessCheck(patientProfileStageId)) {
       defaultHeaders.push({
-        name: t("Upload"),
-        selector: (row) => titled(row.upload, t("Upload")),
+        name: t("File Upload"),
+        selector: (row) => titled(row.upload, t("File Upload")),
       });
     }
 
