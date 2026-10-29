@@ -80,12 +80,12 @@ function RecordPreviewModal({ record, onClose }) {
   };
 
   const details = [
-    [t("Patient"), record.patientName],
-    [t("UIC"), record.uic],
-    [t("Date"), record.dateLabel],
-    [t("Type"), record.typeLabel],
-    [t("Programme"), record.programme],
-    [t("Uploaded by"), record.uploadedBy],
+    { key: "patient", label: t("Patient"), value: record.patientName, wrap: true },
+    { key: "uic", label: t("UIC"), value: record.uic },
+    { key: "date", label: t("Date"), value: record.dateLabel },
+    { key: "type", label: t("Type"), value: record.typeLabel },
+    { key: "programme", label: t("Programme"), value: record.programme, wrap: true },
+    { key: "uploadedBy", label: t("Uploaded by"), value: record.uploadedBy, wrap: true },
   ];
 
   return createPortal(
@@ -110,10 +110,10 @@ function RecordPreviewModal({ record, onClose }) {
             {!loading && unavailable ? <p>{t("No preview available")}</p> : null}
           </div>
           <div className="records-repository-meta">
-            {details.map(([label, value]) => (
-              <p key={label}>
-                <span>{label}</span>
-                <strong>{value || t("—")}</strong>
+            {details.map((detail) => (
+              <p key={detail.key} className={detail.wrap ? "records-repository-meta-wrap" : undefined}>
+                <span>{detail.label}</span>
+                <strong>{detail.value || t("—")}</strong>
               </p>
             ))}
             <button type="button" className="records-repository-download" onClick={download} disabled={!file}>

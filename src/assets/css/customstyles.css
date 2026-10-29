@@ -13833,7 +13833,7 @@ body.theme_red.theme_novo .records-repository-clear {
   height: auto !important;
   min-width: 0;
   padding: 28px 24px 24px !important;
-  overflow: hidden;
+  overflow: auto;
   background: #fff !important;
   color: #1d2433 !important;
   box-sizing: border-box;
@@ -13842,12 +13842,17 @@ body.theme_red.theme_novo .records-repository-clear {
   display: grid;
   grid-template-columns: 108px minmax(0, 1fr);
   gap: 12px;
-  align-items: start;
+  align-items: center;
   margin: 0 0 18px;
 }
-.records-repository-meta span {
+.records-repository-meta span,
+.records-repository-meta strong {
   display: block;
   margin: 0;
+  padding: 0;
+  line-height: 20px;
+}
+.records-repository-meta span {
   color: #8b93a7;
   font-size: 14px;
   font-weight: 400;
@@ -13857,6 +13862,13 @@ body.theme_red.theme_novo .records-repository-clear {
   font-size: 14px;
   font-weight: 700;
   overflow-wrap: anywhere;
+}
+.records-repository-meta p.records-repository-meta-wrap {
+  align-items: start;
+}
+.records-repository-meta p.records-repository-meta-wrap strong {
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 .records-repository-download {
   width: 100%;
