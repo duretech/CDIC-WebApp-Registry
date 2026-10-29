@@ -13489,10 +13489,42 @@ body.theme_blue .records-repository-page .searchformcontainer .records-repositor
   display: flex;
   align-items: center;
   box-sizing: border-box;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-right: 36px !important;
+}
+.records-repository-filter-grid .MuiSelect-icon {
+  top: 50% !important;
+  right: 8px !important;
+  width: 24px !important;
+  height: 24px !important;
+  font-size: 24px !important;
+  transform: translateY(-50%);
+}
+.records-repository-filter-grid .MuiAutocomplete-endAdornment {
+  top: 50% !important;
+  right: 8px !important;
+  transform: translateY(-50%);
+}
+.records-repository-filter-grid .MuiAutocomplete-popupIndicator,
+.records-repository-filter-grid .MuiAutocomplete-clearIndicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+}
+.records-repository-filter-accordion .records-repository-filter-grid .MuiAutocomplete-popupIndicator span.MuiIconButton-label svg.MuiSvgIcon-root,
+.records-repository-filter-accordion .records-repository-filter-grid .MuiAutocomplete-clearIndicator span.MuiIconButton-label svg.MuiSvgIcon-root {
+  width: 24px !important;
+  height: 24px !important;
+  font-size: 24px !important;
 }
 .records-repository-filter-grid .MuiAutocomplete-inputRoot.MuiOutlinedInput-root {
   height: 40px;
-  padding: 0 32px 0 0 !important;
+  padding: 0 40px 0 0 !important;
 }
 .records-repository-filter-grid .MuiAutocomplete-input {
   height: auto !important;
@@ -13611,8 +13643,17 @@ body.theme_red.theme_novo .records-repository-clear {
 }
 .records-repository-table {
   width: 100%;
+  min-width: 960px;
+  table-layout: fixed;
   border-collapse: collapse;
 }
+.records-repository-col-file { width: 24%; }
+.records-repository-col-patient { width: 20%; }
+.records-repository-col-uic { width: 12%; }
+.records-repository-col-date { width: 12%; }
+.records-repository-col-type { width: 14%; }
+.records-repository-col-view { width: 8%; }
+.records-repository-col-download { width: 10%; }
 .records-repository-table th,
 .records-repository-table td {
   padding: 12px 14px;
@@ -13622,10 +13663,21 @@ body.theme_red.theme_novo .records-repository-clear {
   white-space: nowrap;
 }
 .records-repository-table th {
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: #5c677a;
   font-size: 12px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+.records-repository-table td.records-repository-cell {
+  overflow: hidden;
+}
+.records-repository-cell-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .records-repository-empty {
   padding: 28px 14px !important;
