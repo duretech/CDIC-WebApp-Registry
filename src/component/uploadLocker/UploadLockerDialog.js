@@ -9,14 +9,18 @@ import moment from "moment";
 import CreateStageField from "../fields/CreateStageField";
 import { useGlobalSpinnerActionsContext } from "../../context/GlobalSpinnerContext";
 import UploadDropZone from "./UploadDropZone";
+import UploadTextField from "./UploadTextField";
 import {
   buildUploadEvent,
   getActiveEnrollmentId,
   hasUnsafeMarkup,
+  isUploadTextField,
+  isUploadTitleField,
   logUploadDebug,
   postEncryptedEvents,
   resolveUploadFields,
   uploadFileResource,
+  uploadTitleLengthError,
   validateUploadFile,
 } from "./uploadEventUtils";
 
@@ -78,6 +82,13 @@ function UploadLockerDialog({
       if (hasUnsafeMarkup(value)) {
         errors[id] = t('Incorrect expression "< or >" added as input');
         return;
+      }
+      if (isUploadTitleField(psde)) {
+        const lengthError = uploadTitleLengthError(value, t);
+        if (lengthError) {
+          errors[id] = lengthError;
+          return;
+        }
       }
       if (psde.dataElement.valueType === "DATE") {
         const date = moment(value);
@@ -200,30 +211,36 @@ function UploadLockerDialog({
                       className={getFieldClassName(psde)}
                     >
                       <Grid container>
-                        <CreateStageField
-                          formRef={formRef}
-                          fieldData={psde}
-                          values={values}
-                          programRules={[]}
-                          programData={programData.programs[0]}
-                          programRulesVariables={[]}
-                          dataElementGroup={[]}
-                          stages={stage.programStageDataElements}
-                          orgid={userBO.organisationUnits[0].id}
-                          OUJSON={[]}
-                          customfieldobj={{}}
-                          Configuration={Configuration}
-                          userBO={userBO}
-                          userData={userBO}
-                          currentStage={stage}
-                          currentstagename={stage.name}
-                          customClassName={
-                            localStorage.getItem("fontSize")
-                              ? "FS" + localStorage.getItem("fontSize")
-                              : ""
-                          }
-                          pageType="UploadLocker"
-                        />
+                        {isUploadTextField(psde) ? (
+                          <Grid item xs={12}>
+                            <UploadTextField fieldData={psde} />
+                          </Grid>
+                        ) : (
+                          <CreateStageField
+                            formRef={formRef}
+                            fieldData={psde}
+                            values={values}
+                            programRules={[]}
+                            programData={programData.programs[0]}
+                            programRulesVariables={[]}
+                            dataElementGroup={[]}
+                            stages={stage.programStageDataElements}
+                            orgid={userBO.organisationUnits[0].id}
+                            OUJSON={[]}
+                            customfieldobj={{}}
+                            Configuration={Configuration}
+                            userBO={userBO}
+                            userData={userBO}
+                            currentStage={stage}
+                            currentstagename={stage.name}
+                            customClassName={
+                              localStorage.getItem("fontSize")
+                                ? "FS" + localStorage.getItem("fontSize")
+                                : ""
+                            }
+                            pageType="UploadLocker"
+                          />
+                        )}
                       </Grid>
                     </Grid>
                   ))}

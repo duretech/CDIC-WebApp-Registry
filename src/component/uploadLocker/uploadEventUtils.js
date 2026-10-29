@@ -13,6 +13,8 @@ export const ALLOWED_MIME_TYPES = {
 };
 export const ACCEPT_ATTRIBUTE = ".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";
 export const MAX_FILE_SIZE_MB = 5;
+export const TITLE_MAX_LENGTH = 50;
+export const TITLE_LENGTH_MESSAGE = "Title cannot exceed 50 characters.";
 
 // Temporary payload debugging; never enabled in production builds.
 export const UPLOAD_DEBUG = process.env.NODE_ENV !== "production";
@@ -37,6 +39,24 @@ export const getDataElementLabel = (dataElement) => {
   if (translated) return translated.value;
   return dataElement.formName || dataElement.displayName || dataElement.description || "";
 };
+
+export function isUploadTitleField(psde) {
+  const element = psde && psde.dataElement;
+  if (!element || element.valueType !== "TEXT" || element.optionSet) return false;
+  const names = [element.formName, element.displayName, element.description, getDataElementLabel(element)];
+  return names.some((name) => String(name || "").trim().toLowerCase() === "title");
+}
+
+/** A title of 50 characters is allowed. The 51st character is rejected. */
+export function uploadTitleLengthError(value, t = (s) => s) {
+  if (typeof value !== "string" || value.length <= TITLE_MAX_LENGTH) return undefined;
+  return t(TITLE_LENGTH_MESSAGE);
+}
+
+export function isUploadTextField(psde) {
+  const element = psde && psde.dataElement;
+  return Boolean(element && element.valueType === "TEXT" && !element.optionSet);
+}
 
 /**
  * Upload fields are anchored on FILE_RESOURCE/IMAGE data elements. Companion fields are the
