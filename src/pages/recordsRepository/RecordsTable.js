@@ -34,7 +34,7 @@ function TruncatedText({ value }) {
   );
 }
 
-function RecordsTable({ records, listKey, emptyMessage, onView, onDownload }) {
+function RecordsTable({ records, listKey, emptyMessage, onView, onDownload, downloadingId }) {
   const { t } = useTranslation();
 
   return (
@@ -65,7 +65,9 @@ function RecordsTable({ records, listKey, emptyMessage, onView, onDownload }) {
             <tr key="empty">
               <td colSpan="7" className="records-repository-empty">{emptyMessage}</td>
             </tr>
-          ) : records.map((record, index) => (
+          ) : records.map((record, index) => {
+            const downloading = Boolean(downloadingId) && downloadingId === record.id;
+            return (
             <tr key={rowKey(record, index)}>
               <td className="records-repository-cell"><TruncatedText value={record.fileName} /></td>
               <td className="records-repository-cell"><TruncatedText value={record.patientName} /></td>
@@ -87,15 +89,22 @@ function RecordsTable({ records, listKey, emptyMessage, onView, onDownload }) {
                 <button
                   type="button"
                   className="records-repository-icon-button"
-                  title={t("Download record")}
-                  aria-label={t("Download record")}
+                  title={downloading ? t("Downloading") : t("Download record")}
+                  aria-label={downloading ? t("Downloading") : t("Download record")}
+                  aria-busy={downloading}
+                  disabled={downloading}
                   onClick={() => onDownload(record)}
                 >
-                  <FontAwesomeIcon icon={faDownload} />
+                  {downloading ? (
+                    <span className="records-repository-row-loader" aria-hidden="true" />
+                  ) : (
+                    <FontAwesomeIcon icon={faDownload} />
+                  )}
                 </button>
               </td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>

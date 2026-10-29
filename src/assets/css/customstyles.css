@@ -13332,6 +13332,9 @@ body.theme_red .searchformcontainer .patient-filter .MuiFormControl-root{
   overflow-y: auto;
   background: #fff !important;
 }
+.records-repository-page.records-repository-scroll-lock {
+  overflow: hidden !important;
+}
 body.theme_red .records-repository-page.searchtabmaindiv {
   height: calc(100vh - 153px) !important;
   min-height: calc(100vh - 153px);
@@ -13704,6 +13707,17 @@ body.theme_red.theme_novo .records-repository-clear {
   color: #001965;
   font-size: 16px;
   cursor: pointer;
+}
+.records-repository-icon-button:disabled {
+  cursor: default;
+}
+.records-repository-row-loader {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #c5d0e6;
+  border-top-color: #001965;
+  border-radius: 50%;
+  animation: export-loader-spin 0.7s linear infinite;
 }
 .records-repository-modal {
   position: fixed;

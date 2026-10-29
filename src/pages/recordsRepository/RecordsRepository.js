@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import TextField from "@material-ui/core/TextField";
 import InputAdornment from "@material-ui/core/InputAdornment";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -32,6 +32,13 @@ function RecordsRepository() {
   const [preview, setPreview] = useState(null);
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [patientMenuOpen, setPatientMenuOpen] = useState(false);
+  const [downloadingId, setDownloadingId] = useState("");
+  const downloadingRef = useRef("");
+  const mounted = useRef(true);
+  const onPatientMenuChange = useCallback((open) => {
+    setPatientMenuOpen(Boolean(open));
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -97,7 +104,17 @@ function RecordsRepository() {
     swal({ title: t("Error"), text: message, icon: "error", button: t("Close") });
   };
 
+  useEffect(() => () => {
+    mounted.current = false;
+    if (downloadingRef.current) setGlobalSpinner(false);
+  }, [setGlobalSpinner]);
+
   const downloadRecord = (record) => {
+    if (downloadingRef.current) return;
+    const id = record.id;
+    downloadingRef.current = id;
+    setDownloadingId(id);
+    setGlobalSpinner(true);
     getRecordFile(record, record.fileName)
       .then((file) => {
         const url = URL.createObjectURL(file.blob);
@@ -109,7 +126,12 @@ function RecordsRepository() {
         link.remove();
         URL.revokeObjectURL(url);
       })
-      .catch((error) => showError(error.message || t("Unable to download this file.")));
+      .catch((error) => showError(error.message || t("Unable to download this file.")))
+      .finally(() => {
+        downloadingRef.current = "";
+        setGlobalSpinner(false);
+        if (mounted.current) setDownloadingId("");
+      });
   };
 
   let emptyMessage = "";
@@ -118,7 +140,10 @@ function RecordsRepository() {
   else if (!loading) emptyMessage = t("No records match the current search or filters.");
 
   return (
-    <section className="searchcustombg searchtabmaindiv records-repository-page" style={{ flexGrow: 1, padding: 0 }}>
+    <section
+      className={`searchcustombg searchtabmaindiv records-repository-page${patientMenuOpen ? " records-repository-scroll-lock" : ""}`}
+      style={{ flexGrow: 1, padding: 0 }}
+    >
       <FooterMenu />
       <div className="searchformcontainer records-repository-content">
       <div className="records-repository-heading">
@@ -153,6 +178,7 @@ function RecordsRepository() {
         search={search}
         onChange={updateFilter}
         onClear={clearFilters}
+        onPatientMenuChange={onPatientMenuChange}
       />
       <div className="records-repository-results">
       <div className="records-repository-table-block">
@@ -162,6 +188,7 @@ function RecordsRepository() {
         emptyMessage={emptyMessage}
         onView={setPreview}
         onDownload={downloadRecord}
+        downloadingId={downloadingId}
       />
       </div>
       {visible.length > 0 && !loading && !loadError ? (

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import TextField from "@material-ui/core/TextField";
 import MenuItem from "@material-ui/core/MenuItem";
 import Autocomplete from "@material-ui/lab/Autocomplete";
@@ -7,7 +7,7 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useTranslation } from "react-i18next";
 import { ALL_PATIENTS, ALL_TYPES, canClearRecordsFilters, countActiveFilters } from "./filterRecords";
 
-function RecordsFilters({ filters, patients, types, search, onChange, onClear }) {
+function RecordsFilters({ filters, patients, types, search, onChange, onClear, onPatientMenuChange }) {
   const { t } = useTranslation();
   const [patientOpen, setPatientOpen] = useState(false);
   const [patientQuery, setPatientQuery] = useState("");
@@ -19,6 +19,10 @@ function RecordsFilters({ filters, patients, types, search, onChange, onClear })
     setPatientOpen(false);
     onClear();
   };
+  useEffect(() => {
+    if (onPatientMenuChange) onPatientMenuChange(patientOpen);
+  }, [patientOpen, onPatientMenuChange]);
+
   const options = [{ key: ALL_PATIENTS, label: t("All patients") }, ...patients];
   const selectedPatient = options.find((item) => item.key === filters.patient) || options[0];
 
