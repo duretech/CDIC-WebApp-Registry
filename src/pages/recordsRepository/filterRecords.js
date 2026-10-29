@@ -27,6 +27,10 @@ export function countActiveFilters(filters) {
   return count;
 }
 
+export function canClearRecordsFilters(filters, search) {
+  return countActiveFilters(filters) > 0 || Boolean(String(search || "").trim());
+}
+
 export function isInvertedRange(filters) {
   return Boolean(filters.from && filters.to && filters.from > filters.to);
 }
