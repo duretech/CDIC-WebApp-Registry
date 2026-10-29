@@ -13479,6 +13479,10 @@ body.theme_blue .records-repository-page .searchformcontainer .records-repositor
 .records-repository-filter-grid input[type="date"].MuiOutlinedInput-input {
   padding-left: 14px !important;
 }
+.records-repository-filter-grid input[type="date"]::-webkit-calendar-picker-indicator {
+  margin-right: 8px;
+  cursor: pointer;
+}
 .records-repository-filter-grid input[type="date"]::-webkit-datetime-edit,
 .records-repository-filter-grid input[type="date"]::-webkit-datetime-edit-fields-wrapper {
   padding: 0;

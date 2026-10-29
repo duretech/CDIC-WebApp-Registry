@@ -125,7 +125,7 @@ function RecordsRepository() {
         <p className="searchformheading">
           <span>{t("Records Repository")}</span>
         </p>
-        <p className="records-repository-subtitle">{t("National screening line list of uploaded patient records.")}</p>
+        <p className="records-repository-subtitle">{t("Line list of every image, result and clinician note added to a patient under national screening programmes.")}</p>
       </div>
       <div className="records-repository-search">
         <TextField
