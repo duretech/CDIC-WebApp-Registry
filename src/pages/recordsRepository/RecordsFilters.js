@@ -95,6 +95,7 @@ function RecordsFilters({ filters, patients, types, onChange, onClear }) {
             margin="none"
             value={filters.to}
             onChange={(event) => onChange("to", event.target.value)}
+            inputProps={filters.from ? { min: filters.from } : undefined}
             InputLabelProps={{ shrink: true }}
           />
         </label>

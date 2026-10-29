@@ -8,6 +8,18 @@ const LAST_NAME_KEYS = ["Last Name", "Last name", "lastName", "lastname", "Surna
 const PATIENT_KEYS = ["patientName", "patientname", "patient_name", "patient"];
 const UIC_KEYS = ["uics", "uic", "UIC", "uniqueId", "uniqueid"];
 const DATE_KEYS = ["Report date", "reportDate", "date", "recordDate", "recorddate", "created", "createdDate", "eventDate", "uploadDate"];
+const UPLOAD_TIME_KEYS = [
+  "uploadDate",
+  "uploadedDate",
+  "uploadedAt",
+  "Uploaded on",
+  "Upload date",
+  "created",
+  "createdDate",
+  "createdAt",
+  "lastUpdated",
+  "eventDate",
+];
 const TYPE_KEYS = ["Document Type", "documentType", "document type", "type", "typeLabel", "recordType", "recordtype"];
 const PROGRAMME_KEYS = ["Programme", "programme", "program", "programName", "programname", "programmeName"];
 const UPLOADER_KEYS = ["Uploaded by", "Uploaded By", "uploadedBy", "uploadedby", "uploader", "createdBy", "createdby", "Stored By", "storedBy"];
@@ -127,6 +139,21 @@ function toIsoDate(value) {
   return parsed.isValid() ? parsed.format("YYYY-MM-DD") : "";
 }
 
+function comparableStamp(value) {
+  if (value == null || value === "") return "";
+  const text = String(value).trim();
+  const iso = text.match(/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?))?/);
+  if (iso) return iso[2] ? `${iso[1]}T${iso[2]}` : iso[1];
+  const dayFirst = text.match(/^(\d{2})[-/](\d{2})[-/](\d{4})(?:[ T](\d{2}:\d{2}(?::\d{2})?))?/);
+  if (dayFirst) {
+    const date = `${dayFirst[3]}-${dayFirst[2]}-${dayFirst[1]}`;
+    return dayFirst[4] ? `${date}T${dayFirst[4]}` : date;
+  }
+  const parsed = moment(text);
+  if (!parsed.isValid()) return "";
+  return /[T ]\d{2}:\d{2}/.test(text) ? parsed.format("YYYY-MM-DDTHH:mm:ss") : parsed.format("YYYY-MM-DD");
+}
+
 function idsFromFileObject(row) {
   const value = pick(row, FILE_ID_KEYS);
   if (!value || typeof value !== "object") return { eventUid: "", dataElementUid: "" };
@@ -162,11 +189,16 @@ export function normalizeRecord(row, index) {
 
 export function normalizeRecords(payload) {
   return extractRows(payload)
-    .map(normalizeRecord)
+    .map((row, index) => {
+      const record = normalizeRecord(row, index);
+      const uploaded = comparableStamp(asText(pick(row, UPLOAD_TIME_KEYS)));
+      return { record, index, sortKey: uploaded || record.date || "" };
+    })
     .sort((left, right) => {
-      if (left.date !== right.date) return right.date < left.date ? -1 : right.date > left.date ? 1 : 0;
-      return String(left.fileName).localeCompare(String(right.fileName));
-    });
+      if (left.sortKey !== right.sortKey) return right.sortKey < left.sortKey ? -1 : 1;
+      return right.index - left.index;
+    })
+    .map((item) => item.record);
 }
 
 async function resolveIds() {
