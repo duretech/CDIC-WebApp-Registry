@@ -13024,11 +13024,33 @@ body.theme_red .searchformcontainer .patient-filter .MuiFormControl-root{
   font-family: inherit;
 }
 .upload-locker-dialog .upload-locker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   background: #001b5e;
   color: #fff;
   font-size: 18px;
   font-weight: 700;
   padding: 16px 22px;
+}
+.upload-locker-dialog .upload-locker-close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.upload-locker-dialog .upload-locker-close:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 .upload-locker-dialog .upload-locker-body {
   padding: 26px 26px 8px;

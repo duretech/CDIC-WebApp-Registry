@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import swal from "sweetalert";
 import FooterMenu from "../../component/layout/FooterMenu";
 import "../../assets/css/customstyles.css";
+import { useGlobalSpinnerActionsContext } from "../../context/GlobalSpinnerContext";
 import { getDocumentTypeOptions, getRecordFile, getRecords } from "../../services/recordsRepositoryService";
 import RecordsFilters from "./RecordsFilters";
 import RecordsPagination from "./RecordsPagination";
@@ -21,6 +22,7 @@ import {
 
 function RecordsRepository() {
   const { t } = useTranslation();
+  const setGlobalSpinner = useGlobalSpinnerActionsContext();
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -33,6 +35,7 @@ function RecordsRepository() {
 
   useEffect(() => {
     let active = true;
+    setGlobalSpinner(true);
     getRecords()
       .then((rows) => {
         if (active) setRecords(rows);
@@ -41,12 +44,15 @@ function RecordsRepository() {
         if (active) setLoadError(error.message || t("Unable to load records."));
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (!active) return;
+        setLoading(false);
+        setGlobalSpinner(false);
       });
     return () => {
       active = false;
+      setGlobalSpinner(false);
     };
-  }, [t]);
+  }, [t, setGlobalSpinner]);
 
   useEffect(() => {
     let active = true;
@@ -106,10 +112,10 @@ function RecordsRepository() {
       .catch((error) => showError(error.message || t("Unable to download this file.")));
   };
 
-  let emptyMessage = t("No records match the current search or filters.");
-  if (loading) emptyMessage = t("Loading records...");
-  else if (loadError) emptyMessage = loadError;
-  else if (isInvertedRange(filters)) emptyMessage = t("The from date is after the to date.");
+  let emptyMessage = "";
+  if (!loading && loadError) emptyMessage = loadError;
+  else if (!loading && isInvertedRange(filters)) emptyMessage = t("The from date is after the to date.");
+  else if (!loading) emptyMessage = t("No records match the current search or filters.");
 
   return (
     <section className="searchcustombg searchtabmaindiv records-repository-page" style={{ flexGrow: 1, padding: 0 }}>

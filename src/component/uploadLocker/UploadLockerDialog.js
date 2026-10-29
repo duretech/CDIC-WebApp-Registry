@@ -2,6 +2,7 @@ import React, { useMemo, useRef } from "react";
 import Dialog from "@material-ui/core/Dialog";
 import Grid from "@material-ui/core/Grid";
 import Button from "@material-ui/core/Button";
+import CloseIcon from "@material-ui/icons/Close";
 import { ReactFinalForm } from "@dhis2/ui";
 import { useTranslation } from "react-i18next";
 import swal from "sweetalert";
@@ -189,15 +190,25 @@ function UploadLockerDialog({
       className="upload-locker-dialog"
       aria-labelledby="upload-locker-title"
     >
-      <div className="upload-locker-header" id="upload-locker-title">
-        {t("Upload to locker")}
-      </div>
       <Form
         onSubmit={onSubmit}
         validate={validate}
         render={({ handleSubmit, submitting, values, form }) => {
           formRef.current = form;
           return (
+            <>
+            <div className="upload-locker-header">
+              <span id="upload-locker-title">{t("Upload to locker")}</span>
+              <button
+                type="button"
+                className="upload-locker-close"
+                aria-label={t("Close")}
+                onClick={onClose}
+                disabled={submitting}
+              >
+                <CloseIcon />
+              </button>
+            </div>
             <form className="upload-locker-form" onSubmit={handleSubmit} noValidate>
               <div className="upload-locker-body customregistrationtabs">
                 <UploadDropZone fieldData={fileField} />
@@ -260,6 +271,7 @@ function UploadLockerDialog({
                 </Button>
               </div>
             </form>
+            </>
           );
         }}
       />
