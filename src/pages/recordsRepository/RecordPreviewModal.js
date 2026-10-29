@@ -105,7 +105,11 @@ function RecordPreviewModal({ record, onClose }) {
               <img src={previewUrl} alt={t("Record preview")} onError={showNoPreview} />
             ) : null}
             {!loading && previewUrl && previewKind === "pdf" ? (
-              <iframe className="records-repository-pdf" src={previewUrl} title={t("Record preview")} />
+              <iframe
+                className="records-repository-pdf"
+                src={`${previewUrl}#toolbar=0&navpanes=0`}
+                title={t("Record preview")}
+              />
             ) : null}
             {!loading && unavailable ? <p>{t("No preview available")}</p> : null}
           </div>
