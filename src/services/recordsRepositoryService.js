@@ -176,7 +176,7 @@ async function resolveIds() {
   const user = loginDetails && loginDetails.data ? loginDetails.data : {};
   const programuid = fileId(program.programuid) || fileId(user.programs && user.programs[0]);
   const orgUnit = user.organisationUnits && user.organisationUnits[0];
-  const orguid = fileId(program.orguid) || fileId(orgUnit);
+  const orguid = fileId(orgUnit); //fileId(program.orguid) || 
   return { programuid, orguid };
 }
 
