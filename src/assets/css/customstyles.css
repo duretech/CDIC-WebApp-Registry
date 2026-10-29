@@ -13389,8 +13389,10 @@ body.theme_red .records-repository-page .searchformcontainer .MuiFormControl-roo
   color: #fff !important;
 }
 .records-repository-filter-accordion .MuiAccordionSummary-content {
-  margin: 0 !important;
+  display: flex !important;
   align-items: center;
+  width: 100%;
+  margin: 0 !important;
 }
 .records-repository-filter-accordion .MuiAccordionSummary-content .MuiTypography-root {
   color: inherit !important;
@@ -13428,12 +13430,16 @@ body.theme_blue .records-repository-page .searchformcontainer .records-repositor
   padding: 16px 20px 14px !important;
 }
 .records-repository-badge {
-  padding: 2px 8px;
+  margin-left: auto;
+  margin-right: 8px;
+  padding: 2px 10px;
   border-radius: 999px;
-  background: #e8eef8;
-  color: #12366f;
+  background: #001965;
+  color: #fff !important;
   font-size: 12px;
   font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
 }
 .records-repository-filter-grid {
   display: grid;
@@ -13520,6 +13526,10 @@ body.theme_blue .records-repository-page .searchformcontainer .records-repositor
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
+}
+.records-repository-clear:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 body.theme_red.theme_novo .records-repository-clear {
   color: var(--var-true-blue);

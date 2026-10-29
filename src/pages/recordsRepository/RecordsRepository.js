@@ -150,6 +150,7 @@ function RecordsRepository() {
         filters={filters}
         patients={patients}
         types={documentTypes}
+        search={search}
         onChange={updateFilter}
         onClear={clearFilters}
       />

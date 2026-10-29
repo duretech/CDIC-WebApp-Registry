@@ -5,18 +5,20 @@ import Autocomplete from "@material-ui/lab/Autocomplete";
 import { Accordion, AccordionDetails, AccordionSummary, Typography } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useTranslation } from "react-i18next";
-import { ALL_PATIENTS, ALL_TYPES, countActiveFilters } from "./filterRecords";
+import { ALL_PATIENTS, ALL_TYPES, canClearRecordsFilters, countActiveFilters } from "./filterRecords";
 
-function RecordsFilters({ filters, patients, types, onChange, onClear }) {
+function RecordsFilters({ filters, patients, types, search, onChange, onClear }) {
   const { t } = useTranslation();
   const [patientOpen, setPatientOpen] = useState(false);
   const [patientQuery, setPatientQuery] = useState("");
+  const active = countActiveFilters(filters);
+  const clearEnabled = canClearRecordsFilters(filters, search);
   const handleClear = () => {
+    if (!clearEnabled) return;
     setPatientQuery("");
     setPatientOpen(false);
     onClear();
   };
-  const active = countActiveFilters(filters);
   const options = [{ key: ALL_PATIENTS, label: t("All patients") }, ...patients];
   const selectedPatient = options.find((item) => item.key === filters.patient) || options[0];
 
@@ -25,9 +27,7 @@ function RecordsFilters({ filters, patients, types, onChange, onClear }) {
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <Typography variant="subtitle1">{t("Filters")}</Typography>
         {active > 0 ? (
-          <span className="records-repository-badge hide">
-            {t("{{total}} active", { total: active })}
-          </span>
+          <span className="records-repository-badge">{t("{{total}} active", { total: active })}</span>
         ) : null}
       </AccordionSummary>
       <AccordionDetails>
@@ -101,7 +101,12 @@ function RecordsFilters({ filters, patients, types, onChange, onClear }) {
         </label>
         <div className="records-repository-clear-wrap">
           <span aria-hidden="true">&nbsp;</span>
-          <button type="button" className="records-repository-clear" onClick={handleClear}>
+          <button
+            type="button"
+            className="records-repository-clear"
+            onClick={handleClear}
+            disabled={!clearEnabled}
+          >
             {t("Clear filters")}
           </button>
         </div>
