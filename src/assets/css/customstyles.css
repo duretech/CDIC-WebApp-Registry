@@ -13131,6 +13131,11 @@ body.theme_red .searchformcontainer .patient-filter .MuiFormControl-root{
 .upload-locker-dialog .upload-locker-text > input[aria-invalid="true"] {
   border-color: #d32f2f;
 }
+.upload-locker-dialog .upload-locker-text > input::placeholder,
+.upload-locker-dialog .upload-locker-date-field .MuiInputBase-input::placeholder {
+  color: #9e9e9e;
+  opacity: 1;
+}
 
 /* Same label + input geometry for DHIS2 text inputs and MUI date pickers so columns line up */
 .upload-locker-dialog .upload-locker-fields label[data-test$="-label"],

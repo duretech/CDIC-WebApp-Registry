@@ -15,6 +15,8 @@ export const ACCEPT_ATTRIBUTE = ".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg
 export const MAX_FILE_SIZE_MB = 5;
 export const TITLE_MAX_LENGTH = 50;
 export const TITLE_LENGTH_MESSAGE = "Title cannot exceed 50 characters.";
+export const TITLE_PLACEHOLDER = "e.g., Lipid Profile";
+export const REPORT_DATE_PLACEHOLDER = "DD/MM/YYYY";
 
 // Temporary payload debugging; never enabled in production builds.
 export const UPLOAD_DEBUG = process.env.NODE_ENV !== "production";
@@ -51,6 +53,11 @@ export function isUploadTitleField(psde) {
 export function uploadTitleLengthError(value, t = (s) => s) {
   if (typeof value !== "string" || value.length <= TITLE_MAX_LENGTH) return undefined;
   return t(TITLE_LENGTH_MESSAGE);
+}
+
+export function uploadReportDatePlaceholder(pageType, yearOnly) {
+  if (pageType === "UploadLocker" && !yearOnly) return REPORT_DATE_PLACEHOLDER;
+  return undefined;
 }
 
 export function isUploadTextField(psde) {

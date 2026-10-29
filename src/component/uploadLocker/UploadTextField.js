@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import {
   TITLE_LENGTH_MESSAGE,
   TITLE_MAX_LENGTH,
+  TITLE_PLACEHOLDER,
   getDataElementLabel,
   hasUnsafeMarkup,
   isUploadTitleField,
@@ -36,6 +37,7 @@ function TextInput({ input, meta, label, isTitle }) {
         onChange={(event) => input.onChange(event.target.value)}
         onBlur={input.onBlur}
         onFocus={input.onFocus}
+        placeholder={isTitle ? t(TITLE_PLACEHOLDER) : undefined}
         aria-invalid={showError}
       />
       {showError ? (

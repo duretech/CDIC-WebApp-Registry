@@ -65,6 +65,7 @@ import "date-fns";
 import DateFnsUtils from "@date-io/date-fns";
 
 import { apiServices } from "../../services/apiServices";
+import { uploadReportDatePlaceholder } from "../uploadLocker/uploadEventUtils";
 import { useTranslation } from "react-i18next";
 import moment from "moment";
 import { APP_LOCALE } from "../../../src/assets/data/config.js";
@@ -1717,6 +1718,10 @@ function DateFieldConfig(props) {
                             {({ input, meta }) => {
                                 // Determine if there's an error to show
                                 const showError = ((meta.error && meta.touched) || (meta.error && meta.submitFailed));
+                                const reportDatePlaceholder = uploadReportDatePlaceholder(
+                                  props.pageType,
+                                  showYear
+                                );
     
                return (
                     <>
@@ -1744,6 +1749,12 @@ function DateFieldConfig(props) {
                           }
                           disablePast={disablePastVal}
                           className={customClassName}
+                          {...(reportDatePlaceholder
+                            ? {
+                                placeholder: t(reportDatePlaceholder),
+                                InputLabelProps: { shrink: true },
+                              }
+                            : {})}
                           error={showError}
                           helperText={showError ? meta.error : ""}
                         />
@@ -1772,6 +1783,12 @@ function DateFieldConfig(props) {
                           }
                           disablePast={disablePastVal}
                           className={customClassName}
+                          {...(reportDatePlaceholder
+                            ? {
+                                placeholder: t(reportDatePlaceholder),
+                                InputLabelProps: { shrink: true },
+                              }
+                            : {})}
                           error={showError}
                           helperText={showError ? meta.error : ""}
                         />
