@@ -24407,6 +24407,14 @@ function hydrateRadFromTemplate(template,values) {
                             (!navigator.onLine &&
                               multiServicesOfflineData.length > 0))
                         ) {
+                          const stageName = (
+                            currentStage.description
+                              ? currentStage.description
+                              : currentStage.displayName
+                          ).trim();
+                          if (stageName === "Patient Dashboard") {
+                            return null;
+                          }
                           let allEvents = trackentityInstanceDetails;
                           if (!navigator.onLine) {
                             allEvents = multiServicesOfflineData;
