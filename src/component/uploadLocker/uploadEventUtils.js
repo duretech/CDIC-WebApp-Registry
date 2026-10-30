@@ -17,6 +17,7 @@ export const TITLE_MAX_LENGTH = 50;
 export const TITLE_LENGTH_MESSAGE = "Title cannot exceed 50 characters.";
 export const TITLE_PLACEHOLDER = "e.g., Lipid Profile";
 export const REPORT_DATE_PLACEHOLDER = "DD/MM/YYYY";
+export const DAMAGED_FILE_MESSAGE = "This file is damaged or is not a valid JPG, PNG, or PDF.";
 
 // Temporary payload debugging; never enabled in production builds.
 export const UPLOAD_DEBUG = process.env.NODE_ENV !== "production";
@@ -144,6 +145,257 @@ export async function blankFileContentError(file, t = (s) => s) {
     if (!BLANK_FILE_BYTES.has(bytes[i])) return undefined;
   }
   return t("The selected file is empty");
+}
+
+function latin1(bytes, start, length) {
+  let text = "";
+  const end = Math.min(bytes.length, start + length);
+  for (let i = start; i < end; i++) text += String.fromCharCode(bytes[i]);
+  return text;
+}
+
+function asciiAt(bytes, index, text) {
+  if (index < 0 || index + text.length > bytes.length) return false;
+  for (let i = 0; i < text.length; i++) {
+    if (bytes[index + i] !== text.charCodeAt(i)) return false;
+  }
+  return true;
+}
+
+function indexOfAscii(bytes, text, from = 0) {
+  const limit = bytes.length - text.length;
+  for (let i = Math.max(0, from); i <= limit; i++) {
+    if (asciiAt(bytes, i, text)) return i;
+  }
+  return -1;
+}
+
+function lastIndexOfAscii(bytes, text) {
+  for (let i = bytes.length - text.length; i >= 0; i--) {
+    if (asciiAt(bytes, i, text)) return i;
+  }
+  return -1;
+}
+
+function skipLineBreak(bytes, index) {
+  if (bytes[index] === 0x0d) {
+    index += 1;
+    if (bytes[index] === 0x0a) index += 1;
+    return index;
+  }
+  if (bytes[index] === 0x0a) return index + 1;
+  return -1;
+}
+
+function readLine(bytes, index) {
+  let text = "";
+  let i = index;
+  while (i < bytes.length && bytes[i] !== 0x0a && bytes[i] !== 0x0d) {
+    text += String.fromCharCode(bytes[i]);
+    i += 1;
+    if (text.length > 80) return null;
+  }
+  const next = skipLineBreak(bytes, i);
+  if (next < 0) return null;
+  return { line: text.trim(), next };
+}
+
+function readXrefEntry(bytes, index) {
+  if (index + 18 >= bytes.length) return null;
+  if (bytes[index + 10] !== 0x20 || bytes[index + 16] !== 0x20) return null;
+  const offsetField = latin1(bytes, index, 10);
+  const generation = latin1(bytes, index + 11, 5);
+  if (!/^\d{10}$/.test(offsetField) || !/^\d{5}$/.test(generation)) return null;
+  const flag = bytes[index + 17];
+  if (flag !== 0x6e && flag !== 0x66) return null;
+  const end = bytes[index + 18];
+  if (end === 0x0a) {
+    return { offset: Number(offsetField), inUse: flag === 0x6e, next: index + 19 };
+  }
+  if (index + 19 >= bytes.length) return null;
+  const end2 = bytes[index + 19];
+  if ((end === 0x20 || end === 0x0d) && end2 === 0x0a) {
+    return { offset: Number(offsetField), inUse: flag === 0x6e, next: index + 20 };
+  }
+  return null;
+}
+
+function objectsAreReadable(bytes, offsets, limit) {
+  const sorted = offsets.slice().sort((left, right) => left - right);
+  for (let i = 0; i < sorted.length; i++) {
+    const start = sorted[i];
+    const end = i + 1 < sorted.length ? sorted[i + 1] : limit;
+    if (start < 0 || end <= start || end > bytes.length) return false;
+    if (!/^\d+\s+\d+\s+obj/.test(latin1(bytes, start, Math.min(32, end - start)))) return false;
+    const endobj = indexOfAscii(bytes, "endobj", start);
+    if (endobj < 0 || endobj >= end) return false;
+  }
+  return sorted.length > 0;
+}
+
+/** A classic xref table whose entries or objects are unreadable is damaged. */
+function classicXrefDamaged(bytes, xrefAt) {
+  let index = skipLineBreak(bytes, xrefAt + 4);
+  if (index < 0) return true;
+  const inUse = [];
+  while (index < bytes.length && !asciiAt(bytes, index, "trailer")) {
+    const header = readLine(bytes, index);
+    const subsection = header && header.line.match(/^(\d+)\s+(\d+)$/);
+    if (!subsection) return true;
+    index = header.next;
+    const count = Number(subsection[2]);
+    for (let entry = 0; entry < count; entry++) {
+      const row = readXrefEntry(bytes, index);
+      if (!row) return true;
+      if (row.inUse) inUse.push(row.offset);
+      index = row.next;
+    }
+  }
+  if (!asciiAt(bytes, index, "trailer")) return true;
+  const trailerEnd = indexOfAscii(bytes, "startxref", index);
+  if (trailerEnd < 0) return true;
+  const trailer = latin1(bytes, index, Math.min(1024, trailerEnd - index));
+  if (!trailer.includes("/Root")) return true;
+  return !objectsAreReadable(bytes, inUse, xrefAt);
+}
+
+/** PDF 1.5+ stores the cross-reference in an object at the startxref offset. */
+function xrefStreamDamaged(bytes, offset) {
+  if (!/^\d+\s+\d+\s+obj/.test(latin1(bytes, offset, 32))) return true;
+  const endobj = indexOfAscii(bytes, "endobj", offset);
+  if (endobj < 0) return true;
+  const preview = latin1(bytes, offset, Math.min(4096, endobj - offset));
+  return !(preview.includes("/Root") || preview.includes("/XRef"));
+}
+
+function pdfIsDamaged(bytes) {
+  if (!asciiAt(bytes, 0, "%PDF-")) return true;
+  const eof = lastIndexOfAscii(bytes, "%%EOF");
+  if (eof < 0) return true;
+  const startxref = lastIndexOfAscii(bytes, "startxref");
+  if (startxref < 0 || startxref > eof) return true;
+  let index = startxref + "startxref".length;
+  while (index < bytes.length && (bytes[index] === 0x0d || bytes[index] === 0x0a || bytes[index] === 0x20)) {
+    index += 1;
+  }
+  let offsetText = "";
+  while (index < bytes.length && bytes[index] >= 0x30 && bytes[index] <= 0x39) {
+    offsetText += String.fromCharCode(bytes[index]);
+    index += 1;
+  }
+  if (!offsetText) return true;
+  const offset = Number(offsetText);
+  if (!Number.isFinite(offset) || offset < 0 || offset >= bytes.length) return true;
+  if (asciiAt(bytes, offset, "xref")) return classicXrefDamaged(bytes, offset);
+  return xrefStreamDamaged(bytes, offset);
+}
+
+function jpegIsDamaged(bytes) {
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) return true;
+  let index = 2;
+  const markerLengthDamaged = () => {
+    if (index + 1 >= bytes.length) return true;
+    const length = (bytes[index] << 8) | bytes[index + 1];
+    if (length < 2 || index + length > bytes.length) return true;
+    index += length;
+    return false;
+  };
+  while (index < bytes.length) {
+    if (bytes[index] !== 0xff) return true;
+    while (index < bytes.length && bytes[index] === 0xff) index += 1;
+    if (index >= bytes.length) return true;
+    const marker = bytes[index];
+    index += 1;
+    if (marker === 0xd9) return false;
+    if (marker === 0x00 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) continue;
+    if (marker === 0xda) {
+      if (markerLengthDamaged()) return true;
+      while (index < bytes.length) {
+        if (bytes[index] !== 0xff) {
+          index += 1;
+          continue;
+        }
+        let next = index + 1;
+        while (next < bytes.length && bytes[next] === 0xff) next += 1;
+        if (next >= bytes.length) return true;
+        if (bytes[next] === 0x00 || (bytes[next] >= 0xd0 && bytes[next] <= 0xd7)) {
+          index = next + 1;
+          continue;
+        }
+        return bytes[next] !== 0xd9;
+      }
+      return true;
+    }
+    if (markerLengthDamaged()) return true;
+  }
+  return true;
+}
+
+function pngIsDamaged(bytes) {
+  const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (bytes.length < signature.length) return true;
+  for (let i = 0; i < signature.length; i++) {
+    if (bytes[i] !== signature[i]) return true;
+  }
+  let index = 8;
+  let sawIhdr = false;
+  let sawIend = false;
+  while (index + 12 <= bytes.length) {
+    const length = ((bytes[index] << 24) | (bytes[index + 1] << 16) | (bytes[index + 2] << 8) | bytes[index + 3]) >>> 0;
+    const type = latin1(bytes, index + 4, 4);
+    if (!/^[A-Za-z]{4}$/.test(type)) return true;
+    const next = index + 12 + length;
+    if (next > bytes.length) return true;
+    if (type === "IHDR") sawIhdr = true;
+    index = next;
+    if (type === "IEND") {
+      sawIend = true;
+      break;
+    }
+  }
+  return !(sawIhdr && sawIend);
+}
+
+async function imageDecodeError(file, t) {
+  if (typeof createImageBitmap !== "function") return undefined;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const readable = Boolean(bitmap && bitmap.width > 0 && bitmap.height > 0);
+    if (bitmap && bitmap.close) bitmap.close();
+    return readable ? undefined : t(DAMAGED_FILE_MESSAGE);
+  } catch (e) {
+    return t(DAMAGED_FILE_MESSAGE);
+  }
+}
+
+/** Returns a translated error when the file is not a readable JPG, PNG, or PDF. */
+export function damagedFileBytesError(bytes, extension, t = (s) => s) {
+  const type = String(extension || "").toLowerCase();
+  const damaged = type === "pdf"
+    ? pdfIsDamaged(bytes)
+    : type === "png"
+      ? pngIsDamaged(bytes)
+      : type === "jpg" || type === "jpeg"
+        ? jpegIsDamaged(bytes)
+        : true;
+  return damaged ? t(DAMAGED_FILE_MESSAGE) : undefined;
+}
+
+export async function damagedFileContentError(file, t = (s) => s) {
+  if (!file || !file.size) return t(DAMAGED_FILE_MESSAGE);
+  let bytes;
+  try {
+    bytes = new Uint8Array(await readFileBytes(file));
+  } catch (e) {
+    return t(DAMAGED_FILE_MESSAGE);
+  }
+  const extension = (file.name || "").split(".").pop().toLowerCase();
+  const structureError = damagedFileBytesError(bytes, extension, t);
+  if (structureError) return structureError;
+  if (extension === "jpg" || extension === "jpeg" || extension === "png") {
+    return imageDecodeError(file, t);
+  }
+  return undefined;
 }
 
 export const stripTags = (value) =>

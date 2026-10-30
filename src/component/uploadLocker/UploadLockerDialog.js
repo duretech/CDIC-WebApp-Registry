@@ -13,6 +13,7 @@ import UploadDropZone from "./UploadDropZone";
 import UploadTextField from "./UploadTextField";
 import {
   blankFileContentError,
+  damagedFileContentError,
   buildUploadEvent,
   getActiveEnrollmentId,
   hasUnsafeMarkup,
@@ -118,6 +119,11 @@ function UploadLockerDialog({
     const blankError = await blankFileContentError(file, t);
     if (blankError) {
       showError(blankError);
+      return;
+    }
+    const damagedError = await damagedFileContentError(file, t);
+    if (damagedError) {
+      showError(damagedError);
       return;
     }
 
