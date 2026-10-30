@@ -42,13 +42,34 @@ function RecordsRepository() {
 
   useEffect(() => {
     let active = true;
+    const offlineAlert = () => {
+      swal({
+        title: "Error",
+        text: t("Records Repository could not be shown in offline mode."),
+        icon: "error",
+        button: t("Close"),
+      });
+    };
+    if (!navigator.onLine) {
+      setLoading(false);
+      setGlobalSpinner(false);
+      offlineAlert();
+      return () => {
+        active = false;
+      };
+    }
     setGlobalSpinner(true);
     getRecords()
       .then((rows) => {
         if (active) setRecords(rows);
       })
       .catch((error) => {
-        if (active) setLoadError(error.message || t("Unable to load records."));
+        if (!active) return;
+        if (!navigator.onLine) {
+          offlineAlert();
+          return;
+        }
+        setLoadError(error.message || t("Unable to load records."));
       })
       .finally(() => {
         if (!active) return;

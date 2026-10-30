@@ -12,6 +12,7 @@ import { useGlobalSpinnerActionsContext } from "../../context/GlobalSpinnerConte
 import UploadDropZone from "./UploadDropZone";
 import UploadTextField from "./UploadTextField";
 import {
+  blankFileContentError,
   buildUploadEvent,
   getActiveEnrollmentId,
   hasUnsafeMarkup,
@@ -107,8 +108,18 @@ function UploadLockerDialog({
     swal({ title: t("Error"), text, icon: "error", button: t("Close") });
 
   const onSubmit = async (values) => {
-    const file = values[fileField.dataElement.id]?.[0];
-    if (validateUploadFile(values[fileField.dataElement.id], t)) return;
+    const selected = values[fileField.dataElement.id];
+    const fileError = validateUploadFile(selected, t);
+    if (fileError) {
+      showError(fileError);
+      return;
+    }
+    const file = Array.isArray(selected) ? selected[0] : selected;
+    const blankError = await blankFileContentError(file, t);
+    if (blankError) {
+      showError(blankError);
+      return;
+    }
 
     if (!navigator.onLine) {
       swal({

@@ -111,6 +111,7 @@ export function validateUploadFile(files, t = (s) => s) {
   if (list.length > 1) return t("Please upload only one file");
 
   const file = list[0];
+  if (!file || !file.size) return t("The selected file is empty");
   const extension = (file.name || "").split(".").pop().toLowerCase();
   if (
     !ALLOWED_EXTENSIONS.includes(extension) ||
@@ -118,11 +119,31 @@ export function validateUploadFile(files, t = (s) => s) {
   ) {
     return t("Only JPG, PNG, and PDF files are allowed");
   }
-  if (!file.size) return t("The selected file is empty");
   if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
     return `${t("File size must not exceed")} ${MAX_FILE_SIZE_MB} MB`;
   }
   return undefined;
+}
+
+const BLANK_FILE_BYTES = new Set([0x00, 0x09, 0x0a, 0x0c, 0x0d, 0x20]);
+
+function readFileBytes(file) {
+  if (typeof file.arrayBuffer === "function") return file.arrayBuffer();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+export async function blankFileContentError(file, t = (s) => s) {
+  if (!file || !file.size) return t("The selected file is empty");
+  const bytes = new Uint8Array(await readFileBytes(file));
+  for (let i = 0; i < bytes.length; i++) {
+    if (!BLANK_FILE_BYTES.has(bytes[i])) return undefined;
+  }
+  return t("The selected file is empty");
 }
 
 export const stripTags = (value) =>
