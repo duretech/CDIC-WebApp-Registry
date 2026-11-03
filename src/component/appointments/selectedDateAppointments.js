@@ -150,7 +150,7 @@ const SelectedDateAppointments = (props) => {
                                     <Grid item xs={5} className='px2010 appcarddetails'>
                                         <p className='alertdescription d-flex align-items-center color-black'>
                                             <span className='appointmenticon nextappointmentcolor d-flex'><CalendarTodayOutlinedIcon></CalendarTodayOutlinedIcon></span>
-                                            <span className='color-grey'>{ moment(element.dateofappointment).format("LL") }</span>
+                                            <span className='color-grey'>{ moment(element.dateofappointment).locale(localStorage.getItem("locale") || "en").format("LL") }</span>
                                         </p>
                                         <p className='alertdescription d-flex align-items-center mt-5px'>
                                             <span className='appointmenticon color-yellow d-flex'><ScheduleIcon></ScheduleIcon></span>
