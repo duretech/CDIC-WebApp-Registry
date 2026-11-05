@@ -13484,6 +13484,20 @@ body.theme_blue .records-repository-page .searchformcontainer .records-repositor
 }
 .records-repository-filter-grid input[type="date"]::-webkit-calendar-picker-indicator {
   margin-right: 8px;
+  pointer-events: none;
+}
+.records-repository-date-field {
+  position: relative;
+}
+.records-repository-date-tooltip {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 36px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
 }
 .records-repository-filter-grid input[type="date"]::-webkit-datetime-edit,

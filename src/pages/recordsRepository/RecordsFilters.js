@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import TextField from "@material-ui/core/TextField";
 import MenuItem from "@material-ui/core/MenuItem";
 import Autocomplete from "@material-ui/lab/Autocomplete";
@@ -18,6 +18,46 @@ function activeLabel(t, i18n, total) {
   if (i18n.exists("Active")) return `${total} ${t("Active")}`;
   if (i18n.exists("active")) return `${total} ${t("active")}`;
   return t("{{total}} active", { total });
+}
+
+function DateFilterField({ value, min, tip, onChange }) {
+  const inputRef = useRef(null);
+  const openPicker = (event) => {
+    event.preventDefault();
+    const node = inputRef.current;
+    if (!node) return;
+    if (typeof node.showPicker === "function") {
+      try {
+        node.showPicker();
+        return;
+      } catch (error) {
+        node.focus();
+        return;
+      }
+    }
+    node.focus();
+  };
+  return (
+    <div className="records-repository-date-field">
+      <TextField
+        type="date"
+        variant="outlined"
+        margin="none"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        inputRef={inputRef}
+        inputProps={min ? { min } : undefined}
+        InputLabelProps={{ shrink: true }}
+      />
+      <button
+        type="button"
+        className="records-repository-date-tooltip"
+        title={tip}
+        aria-label={tip}
+        onClick={openPicker}
+      />
+    </div>
+  );
 }
 
 function RecordsFilters({ filters, patients, types, search, onChange, onClear, onPatientMenuChange }) {
@@ -95,25 +135,19 @@ function RecordsFilters({ filters, patients, types, search, onChange, onClear, o
         </label>
         <label>
           <span>{t("From")}</span>
-          <TextField
-            type="date"
-            variant="outlined"
-            margin="none"
+          <DateFilterField
             value={filters.from}
-            onChange={(event) => onChange("from", event.target.value)}
-            InputLabelProps={{ shrink: true }}
+            tip={t("Show date picker")}
+            onChange={(value) => onChange("from", value)}
           />
         </label>
         <label>
           <span>{t("To")}</span>
-          <TextField
-            type="date"
-            variant="outlined"
-            margin="none"
+          <DateFilterField
             value={filters.to}
-            onChange={(event) => onChange("to", event.target.value)}
-            inputProps={filters.from ? { min: filters.from } : undefined}
-            InputLabelProps={{ shrink: true }}
+            min={filters.from}
+            tip={t("Show date picker")}
+            onChange={(value) => onChange("to", value)}
           />
         </label>
         <div className="records-repository-clear-wrap">
