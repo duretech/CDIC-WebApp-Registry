@@ -232,10 +232,12 @@ function metadataTranslation(option, property, locale) {
   );
 }
 
-function documentTypeLabel(option) {
-  const locale = typeof localStorage !== "undefined" && localStorage.getItem
-    ? localStorage.getItem("locale")
-    : "";
+function documentTypeLabel(option, locale) {
+  if (locale == null) {
+    locale = typeof localStorage !== "undefined" && localStorage.getItem
+      ? localStorage.getItem("locale")
+      : "";
+  }
   const nameTranslation = metadataTranslation(option, "NAME", locale);
   if (nameTranslation) return asText(nameTranslation.value);
   const formTranslation = metadataTranslation(option, "FORM_NAME", locale);
@@ -255,7 +257,7 @@ function pushAlias(aliases, value) {
   if (text && aliases.indexOf(text) === -1) aliases.push(text);
 }
 
-export function documentTypeOptionsFromMetadata(metadata) {
+export function documentTypeOptionsFromMetadata(metadata, locale) {
   let field = null;
   metadataPrograms(metadata).some((program) =>
     (program.programStages || []).some((stage) => {
@@ -275,7 +277,7 @@ export function documentTypeOptionsFromMetadata(metadata) {
   if (!options) return [];
   return options
     .map((option) => {
-      const label = documentTypeLabel(option);
+      const label = documentTypeLabel(option, locale);
       const aliases = [];
       [option.code, option.displayName, option.name, option.formName, label].forEach((value) => pushAlias(aliases, value));
       (Array.isArray(option.translations) ? option.translations : []).forEach((item) => pushAlias(aliases, item && item.value));

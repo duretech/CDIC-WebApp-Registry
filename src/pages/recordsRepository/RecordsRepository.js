@@ -8,7 +8,8 @@ import swal from "sweetalert";
 import FooterMenu from "../../component/layout/FooterMenu";
 import "../../assets/css/customstyles.css";
 import { useGlobalSpinnerActionsContext } from "../../context/GlobalSpinnerContext";
-import { getDocumentTypeOptions, getRecordFile, getRecords } from "../../services/recordsRepositoryService";
+import { documentTypeOptionsFromMetadata, getRecordFile, getRecords } from "../../services/recordsRepositoryService";
+import OfflineDb from "../../db";
 import RecordsFilters from "./RecordsFilters";
 import RecordsPagination from "./RecordsPagination";
 import RecordsTable from "./RecordsTable";
@@ -21,14 +22,16 @@ import {
 } from "./filterRecords";
 
 function RecordsRepository() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const translate = useRef(t);
+  translate.current = t;
   const setGlobalSpinner = useGlobalSpinnerActionsContext();
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState(defaultFilters);
-  const [documentTypes, setDocumentTypes] = useState([]);
+  const [typeMetadata, setTypeMetadata] = useState(null);
   const [preview, setPreview] = useState(null);
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -45,9 +48,9 @@ function RecordsRepository() {
     const offlineAlert = () => {
       swal({
         title: "Error",
-        text: t("Records Repository could not be shown in offline mode."),
+        text: translate.current("Records Repository could not be shown in offline mode."),
         icon: "error",
-        button: t("Close"),
+        button: translate.current("Close"),
       });
     };
     if (!navigator.onLine) {
@@ -69,7 +72,7 @@ function RecordsRepository() {
           offlineAlert();
           return;
         }
-        setLoadError(error.message || t("Unable to load records."));
+        setLoadError(error.message || translate.current("Unable to load records."));
       })
       .finally(() => {
         if (!active) return;
@@ -80,21 +83,26 @@ function RecordsRepository() {
       active = false;
       setGlobalSpinner(false);
     };
-  }, [t, setGlobalSpinner]);
+  }, [setGlobalSpinner]);
 
   useEffect(() => {
     let active = true;
-    getDocumentTypeOptions()
-      .then((options) => {
-        if (active) setDocumentTypes(options);
+    OfflineDb.getDataFromPouchDB("metaData")
+      .then((metadata) => {
+        if (active) setTypeMetadata(metadata || null);
       })
       .catch(() => {
-        if (active) setDocumentTypes([]);
+        if (active) setTypeMetadata(null);
       });
     return () => {
       active = false;
     };
   }, []);
+
+  const documentTypes = useMemo(
+    () => documentTypeOptionsFromMetadata(typeMetadata, i18n.language),
+    [typeMetadata, i18n.language]
+  );
 
   const patients = useMemo(() => patientOptions(records), [records]);
   const visible = useMemo(
