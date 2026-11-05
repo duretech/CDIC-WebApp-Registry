@@ -7,8 +7,21 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useTranslation } from "react-i18next";
 import { ALL_PATIENTS, ALL_TYPES, canClearRecordsFilters, countActiveFilters } from "./filterRecords";
 
+function translatedText(t, i18n, keys, options) {
+  const key = keys.find((item) => i18n.exists(item)) || keys[0];
+  return t(key, options);
+}
+
+function activeLabel(t, i18n, total) {
+  if (i18n.exists("{{total}} active")) return t("{{total}} active", { total });
+  if (i18n.exists("{{count}} active")) return t("{{count}} active", { count: total });
+  if (i18n.exists("Active")) return `${total} ${t("Active")}`;
+  if (i18n.exists("active")) return `${total} ${t("active")}`;
+  return t("{{total}} active", { total });
+}
+
 function RecordsFilters({ filters, patients, types, search, onChange, onClear, onPatientMenuChange }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [patientOpen, setPatientOpen] = useState(false);
   const [patientQuery, setPatientQuery] = useState("");
   const active = countActiveFilters(filters);
@@ -31,7 +44,7 @@ function RecordsFilters({ filters, patients, types, search, onChange, onClear, o
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <Typography variant="subtitle1">{t("Filters")}</Typography>
         {active > 0 ? (
-          <span className="records-repository-badge">{t("{{total}} active", { total: active })}</span>
+          <span className="records-repository-badge">{activeLabel(t, i18n, active)}</span>
         ) : null}
       </AccordionSummary>
       <AccordionDetails>
@@ -74,7 +87,7 @@ function RecordsFilters({ filters, patients, types, search, onChange, onClear, o
             value={filters.type}
             onChange={(event) => onChange("type", event.target.value)}
           >
-            <MenuItem value={ALL_TYPES}>{t("All types")}</MenuItem>
+            <MenuItem value={ALL_TYPES}>{translatedText(t, i18n, ["All types", "All Types"])}</MenuItem>
             {types.map((type) => (
               <MenuItem key={type.value} value={type.value}>{type.label}</MenuItem>
             ))}

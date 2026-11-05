@@ -205,6 +205,7 @@ function RecordsRepository() {
       <div className="records-repository-table-block">
       <RecordsTable
         records={loading || loadError ? [] : pageRows}
+        documentTypes={documentTypes}
         listKey={[filters.patient, filters.type, filters.from, filters.to, search, currentPage, rowsPerPage].join("|")}
         emptyMessage={emptyMessage}
         onView={setPreview}
@@ -225,6 +226,7 @@ function RecordsRepository() {
       {preview ? (
         <RecordPreviewModal
           record={preview}
+          documentTypes={documentTypes}
           onClose={() => setPreview(null)}
         />
       ) : null}

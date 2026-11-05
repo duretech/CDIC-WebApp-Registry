@@ -225,16 +225,34 @@ function metadataPrograms(metadata) {
   return stored && Array.isArray(stored.programs) ? stored.programs : [];
 }
 
+function metadataTranslation(option, property, locale) {
+  const translations = option && Array.isArray(option.translations) ? option.translations : [];
+  return translations.find(
+    (item) => item && item.property === property && item.locale === locale && item.value
+  );
+}
+
 function documentTypeLabel(option) {
   const locale = typeof localStorage !== "undefined" && localStorage.getItem
     ? localStorage.getItem("locale")
     : "";
-  const translations = option && Array.isArray(option.translations) ? option.translations : [];
-  const translated = translations.find(
-    (item) => item && item.property === "NAME" && item.locale === locale && item.value
-  );
-  if (translated) return asText(translated.value);
-  return asText(option.displayName || option.name || option.formName || option.code);
+  const nameTranslation = metadataTranslation(option, "NAME", locale);
+  if (nameTranslation) return asText(nameTranslation.value);
+  const formTranslation = metadataTranslation(option, "FORM_NAME", locale);
+  if (formTranslation) return asText(formTranslation.value);
+  return asText(option.formName || option.name || option.displayName || option.code);
+}
+
+function isOtherOption(option) {
+  const names = [option && option.code, option && option.displayName, option && option.name, option && option.formName];
+  const english = metadataTranslation(option, "NAME", "en");
+  if (english) names.push(english.value);
+  return names.some((value) => asText(value).trim().toLowerCase() === "other");
+}
+
+function pushAlias(aliases, value) {
+  const text = asText(value);
+  if (text && aliases.indexOf(text) === -1) aliases.push(text);
 }
 
 export function documentTypeOptionsFromMetadata(metadata) {
@@ -259,19 +277,32 @@ export function documentTypeOptionsFromMetadata(metadata) {
     .map((option) => {
       const label = documentTypeLabel(option);
       const aliases = [];
-      [option.code, option.displayName, option.name, option.formName, label].forEach((value) => {
-        const text = asText(value);
-        if (text && aliases.indexOf(text) === -1) aliases.push(text);
-      });
+      [option.code, option.displayName, option.name, option.formName, label].forEach((value) => pushAlias(aliases, value));
+      (Array.isArray(option.translations) ? option.translations : []).forEach((item) => pushAlias(aliases, item && item.value));
       return {
         value: asText(option.code || option.displayName || option.name),
         label,
         aliases,
+        other: isOtherOption(option),
         sortOrder: Number(option.sortOrder) || 0,
       };
     })
     .filter((option) => option.value)
-    .sort((left, right) => left.sortOrder - right.sortOrder || left.label.localeCompare(right.label));
+    .sort((left, right) => {
+      if (left.other !== right.other) return left.other ? 1 : -1;
+      return left.sortOrder - right.sortOrder || left.label.localeCompare(right.label);
+    });
+}
+
+export function labelForRecordType(typeLabel, documentTypes) {
+  const text = asText(typeLabel);
+  if (!text) return "";
+  const match = (documentTypes || []).find((option) => {
+    if (!option) return false;
+    if (option.label === text || option.value === text) return true;
+    return Array.isArray(option.aliases) && option.aliases.indexOf(text) !== -1;
+  });
+  return match && match.label ? match.label : text;
 }
 
 export async function getDocumentTypeOptions() {

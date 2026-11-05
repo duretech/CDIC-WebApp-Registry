@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
 import { useTranslation } from "react-i18next";
-import { getRecordFile } from "../../services/recordsRepositoryService";
+import { getRecordFile, labelForRecordType } from "../../services/recordsRepositoryService";
 
 function isImage(mimeType, fileName) {
   if (String(mimeType || "").toLowerCase().indexOf("image/") === 0) return true;
@@ -15,7 +15,7 @@ function isPdf(mimeType, fileName) {
   return /\.pdf$/i.test(fileName || "");
 }
 
-function RecordPreviewModal({ record, onClose }) {
+function RecordPreviewModal({ record, documentTypes, onClose }) {
   const { t } = useTranslation();
   const [file, setFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
@@ -83,7 +83,7 @@ function RecordPreviewModal({ record, onClose }) {
     { key: "patient", label: t("Patient"), value: record.patientName, wrap: true },
     { key: "uic", label: t("UIC"), value: record.uic },
     { key: "date", label: t("Date"), value: record.dateLabel },
-    { key: "type", label: t("Type"), value: record.typeLabel },
+    { key: "type", label: t("Type"), value: labelForRecordType(record.typeLabel, documentTypes) },
     { key: "programme", label: t("Programme"), value: record.programme, wrap: true },
     { key: "uploadedBy", label: t("Uploaded by"), value: record.uploadedBy, wrap: true },
   ];

@@ -2,6 +2,7 @@ import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDownload, faEye } from "@fortawesome/free-solid-svg-icons";
 import { useTranslation } from "react-i18next";
+import { labelForRecordType } from "../../services/recordsRepositoryService";
 
 function rowKey(record, index) {
   return `${record.eventUid || ""}:${record.dataElementUid || ""}:${record.id}:${index}`;
@@ -34,7 +35,7 @@ function TruncatedText({ value }) {
   );
 }
 
-function RecordsTable({ records, listKey, emptyMessage, onView, onDownload, downloadingId }) {
+function RecordsTable({ records, documentTypes, listKey, emptyMessage, onView, onDownload, downloadingId }) {
   const { t } = useTranslation();
 
   return (
@@ -73,7 +74,7 @@ function RecordsTable({ records, listKey, emptyMessage, onView, onDownload, down
               <td className="records-repository-cell"><TruncatedText value={record.patientName} /></td>
               <td className="records-repository-cell"><TruncatedText value={record.uic} /></td>
               <td className="records-repository-cell"><TruncatedText value={record.dateLabel || t("—")} /></td>
-              <td className="records-repository-cell"><TruncatedText value={record.typeLabel || t("—")} /></td>
+              <td className="records-repository-cell"><TruncatedText value={labelForRecordType(record.typeLabel, documentTypes) || t("—")} /></td>
               <td className="records-repository-action">
                 <button
                   type="button"
