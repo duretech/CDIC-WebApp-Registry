@@ -4255,7 +4255,6 @@ function NewThemeHomePage(props) {
                             {t("T1D ANALYTICAL DASHBOARD OVERVIEW")}
                           </h4>
                            <div className="dashboard-header-actions pdf-exclude">
-                            {APP_LOCALE == "PRODUCT" && 
                             <button
                               type="button"
                               //className="pdf-exclude dashboard-export-btn"
@@ -4276,7 +4275,6 @@ function NewThemeHomePage(props) {
                                 t("Export")
                               )}
                             </button>
-                            }
                             <FilterIcon
                               style={{ cursor: "pointer" }}
                               onClick={openFilter}
