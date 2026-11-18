@@ -1028,7 +1028,7 @@ function InputFieldConfig(props) {
                             />
                             {coreHintVisible ? (
                                 <p className="core-field-hint MuiFormHelperText-root" style={{ display: "block" }}>
-                                    {coreHintText}
+                                    {t(coreHintText)}
                                 </p>
                             ) : null}
                         </div>

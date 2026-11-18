@@ -8633,7 +8633,7 @@ const handleSaveTemplate = async () => {
                                         if (!nameHint || padHasMedication || nameFilled) return null;
                                         return (
                                           <p className="core-field-hint MuiFormHelperText-root" style={{ display: "block" }}>
-                                            {nameHint}
+                                            {t(nameHint)}
                                           </p>
                                         );
                                       })()}
