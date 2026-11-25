@@ -2026,7 +2026,7 @@ function DateFieldConfig(props) {
                     (meta.error && meta.submitFailed);
 
         return (
-            <div style={{ paddingTop: '20px', marginBottom: '10px' }}>
+            <div className="ethiopian-date-field" style={{ paddingTop: '20px', marginBottom: '10px' }}>
           <EtDatePicker
             placement="bottom-start"
             label={getTranslatedLabels(fieldData.trackedEntityAttribute)}
@@ -2070,7 +2070,7 @@ function DateFieldConfig(props) {
             error={showError}
             helperText={showError ? meta.error : ""}
               InputLabelProps={{
-                                shrink: true, // Always shrink the label
+                                shrink: true,
                                 style: {
                                 transform: 'translate(0, -8px) scale(1)',
                                 transformOrigin: 'top left',

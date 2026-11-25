@@ -12666,6 +12666,91 @@ body.theme_red .searchModalCard .cardactionfooter .MuiSvgIcon-root{
     z-index: 0 !important;
 }
 
+/* Registration and stage Ethiopian dates: label sits above the box, like the other fields.
+   The outlined label was drawn on the border, so the line cut through the text.
+   The upload dialog keeps its own .upload-locker-et-date rules. */
+.customregistrationtabs .ethiopian-date-field {
+    width: 100%;
+    padding-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+.customregistrationtabs .ethiopian-datepicker-tall:not(.upload-locker-et-date) .MuiInputLabel-root {
+    position: static !important;
+    transform: none !important;
+    display: block !important;
+    max-width: 100% !important;
+    margin: 0 0 6px !important;
+    padding: 0 !important;
+    color: var(--color-black-gray) !important;
+    font-size: 15px !important;
+    font-weight: 300 !important;
+    line-height: 20px !important;
+    z-index: 1 !important;
+    white-space: normal;
+}
+.customregistrationtabs .ethiopian-datepicker-tall:not(.upload-locker-et-date) .MuiInputBase-root {
+    box-sizing: border-box;
+    display: flex !important;
+    align-items: center !important;
+    height: 45px !important;
+    min-height: 45px !important;
+    padding: 0 4px 0 12px !important;
+    line-height: normal !important;
+    background-color: var(--bg-main-gray-color) !important;
+    border-radius: 4px !important;
+}
+.customregistrationtabs .managementGrid .ethiopian-datepicker-tall:not(.upload-locker-et-date) .MuiInputBase-root {
+    height: 40px !important;
+    min-height: 40px !important;
+}
+.customregistrationtabs .ethiopian-datepicker-tall:not(.upload-locker-et-date) .MuiOutlinedInput-notchedOutline {
+    top: 0 !important;
+    border-color: transparent !important;
+}
+.customregistrationtabs .ethiopian-datepicker-tall:not(.upload-locker-et-date) .MuiOutlinedInput-notchedOutline legend {
+    display: none;
+}
+.customregistrationtabs .ethiopian-datepicker-tall:not(.upload-locker-et-date).Mui-error .MuiOutlinedInput-notchedOutline,
+.customregistrationtabs .ethiopian-datepicker-tall:not(.upload-locker-et-date) .Mui-error .MuiOutlinedInput-notchedOutline {
+    border-color: #d32f2f !important;
+}
+.customregistrationtabs .ethiopian-datepicker-tall:not(.upload-locker-et-date) input,
+.customregistrationtabs .ethiopian-datepicker-tall:not(.upload-locker-et-date) .MuiInputBase-input {
+    display: block !important;
+    flex: 1 1 auto;
+    width: auto !important;
+    height: 24px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 8px !important;
+    line-height: 24px !important;
+    background: transparent !important;
+}
+.customregistrationtabs .ethiopian-datepicker-tall:not(.upload-locker-et-date) .MuiInputAdornment-root {
+    height: auto;
+    max-height: 24px;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+.customregistrationtabs .ethiopian-datepicker-tall:not(.upload-locker-et-date) .MuiInputAdornment-positionStart {
+    margin-right: 4px;
+}
+.customregistrationtabs .ethiopian-datepicker-tall:not(.upload-locker-et-date) .MuiButtonBase-root {
+    min-width: 0;
+    padding: 2px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.customregistrationtabs .ethiopian-datepicker-tall:not(.upload-locker-et-date) .MuiIconButton-root svg {
+    width: 20px;
+    height: 20px;
+}
+.customregistrationtabs .ethiopian-datepicker-tall:not(.upload-locker-et-date) .MuiFormHelperText-root {
+    margin: 4px 0 0;
+    line-height: 16px;
+}
+
 .usertype-block{
     position: fixed;
     top: 5px;

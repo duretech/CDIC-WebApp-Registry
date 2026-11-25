@@ -1477,7 +1477,7 @@ function DateFieldConfig(props) {
                                 const showError = ((meta.error && meta.touched) || (meta.error && meta.submitFailed));
 
                                 return (
-                                    <div>
+                                    <div className="ethiopian-date-field">
                                         <EtDatePicker
                                             label={getTranslatedLabels(fieldData.dataElement)}
                                             name={fieldData.dataElement.id}
@@ -1514,7 +1514,7 @@ function DateFieldConfig(props) {
                                             error={showError}
                                             helperText={showError ? meta.error : ""}
                                             InputLabelProps={{
-                                                shrink: true, // Always shrink the label
+                                                shrink: true,
                                                 style: {
                                                     transform: 'translate(0, -8px) scale(1)',
                                                     transformOrigin: 'top left',

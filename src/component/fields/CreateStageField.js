@@ -1644,7 +1644,7 @@ function DateFieldConfig(props) {
                             const uploadLockerDate = props.pageType === "UploadLocker";
                             return (
                                  <div
-                                   className={uploadLockerDate ? "upload-locker-et-date-wrap" : undefined}
+                                   className={uploadLockerDate ? "upload-locker-et-date-wrap" : "ethiopian-date-field"}
                                    style={uploadLockerDate ? undefined : { paddingTop: '20px', marginBottom: '10px' }}
                                  >
                             <EtDatePicker
@@ -1684,7 +1684,7 @@ function DateFieldConfig(props) {
                                 error={showError}
                                 helperText={showError ? meta.error : ""}
                                  InputLabelProps={uploadLockerDate ? { shrink: true } : {
-                                shrink: true, // Always shrink the label
+                                shrink: true,
                                 style: {
                                 transform: 'translate(0, -8px) scale(1)',
                                 transformOrigin: 'top left',
