@@ -13216,6 +13216,79 @@ body.theme_red .searchformcontainer .patient-filter .MuiFormControl-root{
   cursor: pointer;
 }
 
+/* Ethiopia upload dialog only. EtDatePicker already has a calendar button;
+   the shared background icon would paint a second one on top of it.
+   Stage forms keep .ethiopian-datepicker-tall unchanged. */
+.upload-locker-dialog .upload-locker-et-date-wrap {
+  width: 100%;
+}
+.upload-locker-dialog .upload-locker-et-date.ethiopian-datepicker-tall {
+  width: 100%;
+  height: auto !important;
+  margin: 0 !important;
+}
+.upload-locker-dialog .upload-locker-et-date .MuiInputLabel-root,
+.upload-locker-dialog .upload-locker-et-date .MuiInputLabel-formControl {
+  position: static !important;
+  transform: none !important;
+  display: block !important;
+  max-width: 100%;
+  margin: 0 0 8px !important;
+  padding: 0 !important;
+  color: inherit !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+}
+.upload-locker-dialog .upload-locker-date-field .upload-locker-et-date .MuiInputBase-root {
+  box-sizing: border-box;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 4px 0 12px !important;
+  line-height: normal !important;
+  background-image: none !important;
+}
+.upload-locker-dialog .upload-locker-et-date .MuiOutlinedInput-notchedOutline {
+  top: 0;
+  border-color: #bdbdbd;
+  border-radius: 4px;
+}
+.upload-locker-dialog .upload-locker-et-date .MuiOutlinedInput-notchedOutline legend {
+  display: none;
+}
+.upload-locker-dialog .upload-locker-et-date.Mui-error .MuiOutlinedInput-notchedOutline,
+.upload-locker-dialog .upload-locker-et-date .Mui-error .MuiOutlinedInput-notchedOutline {
+  border-color: #d32f2f;
+}
+.upload-locker-dialog .upload-locker-et-date input,
+.upload-locker-dialog .upload-locker-et-date .MuiInputBase-input {
+  display: block !important;
+  height: 22px !important;
+  min-height: 0 !important;
+  padding: 0 4px !important;
+  font-size: 14px !important;
+  line-height: 22px !important;
+}
+.upload-locker-dialog .upload-locker-et-date .MuiInputAdornment-root {
+  height: auto;
+  max-height: 24px;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.upload-locker-dialog .upload-locker-et-date .MuiInputAdornment-positionStart {
+  margin-right: 4px;
+}
+.upload-locker-dialog .upload-locker-et-date .MuiButtonBase-root {
+  min-width: 0;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.upload-locker-dialog .upload-locker-et-date .MuiIconButton-root svg {
+  width: 20px;
+  height: 20px;
+}
+
 /* The shared radio renderer's reset button is not used in the upload modal */
 .upload-locker-dialog .upload-locker-chip-field .MuiGrid-grid-xs-1 {
   display: none;

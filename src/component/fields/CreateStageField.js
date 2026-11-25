@@ -1641,12 +1641,16 @@ function DateFieldConfig(props) {
                   (meta.error && meta.touched) ||
                   (meta.error && meta.submitFailed);
 
+                            const uploadLockerDate = props.pageType === "UploadLocker";
                             return (
-                                 <div style={{ paddingTop: '20px', marginBottom: '10px' }}>
+                                 <div
+                                   className={uploadLockerDate ? "upload-locker-et-date-wrap" : undefined}
+                                   style={uploadLockerDate ? undefined : { paddingTop: '20px', marginBottom: '10px' }}
+                                 >
                             <EtDatePicker
                                 label={getTranslatedLabels(fieldData.dataElement)}
                                 name={fieldData.dataElement.id}
-                                className={`${customClassName} ethiopian-datepicker-tall`}
+                                className={`${customClassName} ethiopian-datepicker-tall${uploadLockerDate ? " upload-locker-et-date" : ""}`}
                                 locale="am-ET" // Ethiopian calendar locale
                                 format="MMM dd/yyyy"
                                 disableFuture={fieldData.allowFutureDate && fieldData.allowFutureDate == true ? false : true}
@@ -1679,7 +1683,7 @@ function DateFieldConfig(props) {
                                 required={fieldData.compulsory && validationResult.hideShow === true}
                                 error={showError}
                                 helperText={showError ? meta.error : ""}
-                                 InputLabelProps={{
+                                 InputLabelProps={uploadLockerDate ? { shrink: true } : {
                                 shrink: true, // Always shrink the label
                                 style: {
                                 transform: 'translate(0, -8px) scale(1)',
