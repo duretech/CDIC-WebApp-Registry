@@ -21,6 +21,8 @@ import { Link, Redirect, useHistory } from "react-router-dom";
 // import { Link, useHistory } from "react-router-dom";
 import { MenuItem, Menu, Tab, TabBar, Button } from "@dhis2/ui";
 
+import {exportPDF} from "../../component/ExportPDF"
+
 import {
   Apps,
   Settings,
@@ -261,6 +263,8 @@ function NewThemeHomePageDrop(props) {
   const [dashboardLineChart, setDashboardLineChart] = React.useState(null);
   const [tabValue, setTabValue] = useState(0);
   const [basicTabValue, setBasicTabValue] = useState(0);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isAllChartRender, setIsAllChartRender] = useState(false);
   const [basicTestBarChart, setBasicTestBarChart] = React.useState(null);
   const [followUpChart, setFollowUpChart] = React.useState(null);
   const [transferInCount, setTransferInCount] = React.useState("0");
@@ -1132,6 +1136,9 @@ function NewThemeHomePageDrop(props) {
       })
       .catch((e) => {
         console.log(e);
+      })
+      .finally(() => {
+        setIsAllChartRender(true);
       });
   }
 
@@ -1149,6 +1156,34 @@ function NewThemeHomePageDrop(props) {
   const handleBasicChartTabChange = (newValue) => {
     setBasicTabValue(newValue);
     setBasicTestChartType(newValue === 1 ? 'Lipid Profile' : newValue === 2 ? 'Thyroid Profile' : newValue === 0 ? 'Basic Test' : '');
+  };
+
+  const handleExportPDF = async () => {
+    if (isExporting) return;
+
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+
+    setIsExporting(true);
+    setGlobalSpinner(true);
+    try {
+      // Allow React to paint the loader before PDF generation starts.
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+
+      await exportPDF({
+        onBasicTabChange: handleBasicChartTabChange,
+        onInsulinTabChange: handleTabChange,
+        basicTabValue,
+        insulinTabValue: tabValue,
+        t
+      });
+    } catch (error) {
+      console.error("PDF export failed:", error);
+    } finally {
+      window.scrollTo(scrollX, scrollY);
+      setIsExporting(false);
+      setGlobalSpinner(false);
+    }
   };
 
   // Filter functions start here --------------------->
@@ -2889,11 +2924,32 @@ function NewThemeHomePageDrop(props) {
                           <h4 className="main-heading mb-0 mt-0">
                             {t("T1D ANALYTICAL DASHBOARD OVERVIEW")}
                           </h4>
-                          <FilterIcon
-                            style={{ cursor: "pointer" }}
-                            onClick={openFilter}
-                            className=""
-                          />
+                          <div className="dashboard-header-actions pdf-exclude">
+                            <button
+                              type="button"
+                              className={isAllChartRender ? "pdf-exclude dashboard-export-btn" : "pdf-exclude dashboard-export-btn disabled"}
+                              onClick={handleExportPDF}
+                              disabled={isExporting}
+                            >
+                              {isExporting ? (
+                                <>
+                                  <CircularProgress
+                                    size={16}
+                                    thickness={5}
+                                    style={{ color: "#fff", marginRight: "8px" }}
+                                  />
+                                  {t("Exporting...")}
+                                </>
+                              ) : (
+                                t("Export")
+                              )}
+                            </button>
+                            <FilterIcon
+                              style={{ cursor: "pointer" }}
+                              onClick={openFilter}
+                              className={isAllChartRender ? "pdf-exclude dashboard-filter-icon" : "pdf-exclude dashboard-filter-icon disabled"}
+                            />
+                          </div>
                           {openHomePageFilter ? (
                             <>
                               <div ref={filterRef} className="filter-container">
@@ -3265,7 +3321,7 @@ function NewThemeHomePageDrop(props) {
                             className="mt-10px main-second-chartSection"
                           >
                             <Grid item xs={12} className="blur-container">
-                              <Card variant="outlined" className="bg-lightgrey">
+                              <Card variant="outlined" className="bg-lightgrey pdf-insulin-tabs-section">
                                 <div className="relative-container">
                                   <CardContent className={`blur-content ${periodType !== "Yearly" ? "blur-effect" : ""}`}>
 
@@ -3274,6 +3330,7 @@ function NewThemeHomePageDrop(props) {
                                         dashboardLineChart={dashboardLineChart ? dashboardLineChart : ""}
                                         onTabChange={handleTabChange}
                                         selectedYear={selectedYear}
+                                        selectedTab={tabValue}
                                       />
                                     </div>
                                   </CardContent>
@@ -3592,7 +3649,7 @@ function NewThemeHomePageDrop(props) {
                             className="mt-10px main-second-chartSection"
                           >
                             <Grid item xs={12} className={APP_LOCALE === "CC008" ? "hide" : ""}>
-                              <Card variant="outlined" className="bg-lightgrey">
+                              <Card variant="outlined" className="bg-lightgrey pdf-basic-tests-tabs-section">
                                 <CardContent className="pb-0">
                                   <div className="">
                                     <div className="heading">
@@ -3601,6 +3658,7 @@ function NewThemeHomePageDrop(props) {
                                     <BasicTestsTabs
                                       basicTestData={basicTestBarChart ? basicTestBarChart : ""}
                                       onTabChange={handleBasicChartTabChange}
+                                      selectedTab={basicTabValue}
                                     />
                                   </div>
                                 </CardContent>
