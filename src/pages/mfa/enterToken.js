@@ -30,6 +30,7 @@ function EnterToken() {
   const history = useHistory();
   const setGlobalSpinner = useGlobalSpinnerActionsContext();
   const [Configuration, setConfiguration] = useState(null);
+  const [isResending, setIsResending] = useState(false);
   async function getMetaData() {
     let loginDetails = await OfflineDb.getDataFromPouchDB("loginDetails");
     setSessionUserBoValue(loginDetails.data);
@@ -54,6 +55,49 @@ function EnterToken() {
       //do something here
     }
   }, [sessionUserBoValue, Configuration]);
+
+  function resendToken(e) {
+    if (e) {
+      e.preventDefault();
+    }
+    if (isResending) {
+      return;
+    }
+    const username = sessionUserBoValue && sessionUserBoValue.username;
+    if (!username) {
+      swal({
+        title: t("Alert"),
+        text: t("Sorry something went wrong, please try again later"),
+        icon: "error",
+        button: t("Close"),
+      });
+      return;
+    }
+    setIsResending(true);
+    setGlobalSpinner(true);
+    apiServices
+      .postAPI("save/mfa/user/send/token", { username })
+      .then((res) => {
+        setGlobalSpinner(false);
+        setIsResending(false);
+        swal({
+          title: t("Success"),
+          text: t("Token sent successfully"),
+          icon: "success",
+          button: t("Close"),
+        });
+      })
+      .catch((err) => {
+        setGlobalSpinner(false);
+        setIsResending(false);
+        swal({
+          title: t("Alert"),
+          text: t("Sorry something went wrong, please try again later"),
+          icon: "error",
+          button: t("Close"),
+        });
+      });
+  }
 
   function onSubmit() {
     let tokenValue = document.getElementById("enter-code").value;
@@ -194,6 +238,21 @@ function EnterToken() {
                               </Grid>
                             </Grid>
                           </div>
+                          <p style={{ textAlign: "right", marginBottom: "8px" }}>
+                            {t("Didn't receive a token?")}{" "}
+                            <a
+                              href="#"
+                              className="forgot-pin"
+                              onClick={resendToken}
+                              style={{
+                                pointerEvents: isResending ? "none" : "auto",
+                                opacity: isResending ? 0.6 : 1,
+                                textDecoration: "underline",
+                              }}
+                            >
+                              {t("Resend Token")}
+                            </a>
+                          </p>
                           <div className="buttons">
                             <button
                               className="regformsubmitbtn"
