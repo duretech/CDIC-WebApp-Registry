@@ -1,13 +1,23 @@
 import html2canvas from "html2canvas";
+import Highcharts from "highcharts";
 import jsPDF from "jspdf";
 import swal from "@sweetalert/with-react";
 
-const RENDER_WAIT = 2200;
-const TAB_RENDER_WAIT = 2000;
+const TAB_RENDER_TIMEOUT = 1500;
+const CHART_POLL_INTERVAL = 50;
 const PAGE_MARGIN = 10;
 const FIRST_PAGE_MARGIN = 8;
 const BLOCK_GAP = 3;
 const TAB_GAP = 5;
+
+const INLINE_COLOR_PROPS = [
+    "color",
+    "background-color",
+    "border-top-color",
+    "border-right-color",
+    "border-bottom-color",
+    "border-left-color",
+];
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -32,6 +42,69 @@ const getVisibleElement = (selector) => {
     });
 };
 
+const isPaintedColor = (value) =>
+    Boolean(value) &&
+    value !== "transparent" &&
+    value !== "rgba(0, 0, 0, 0)";
+
+/*
+ * Production CSS is an external stylesheet. html2canvas clones the page into
+ * an iframe that does not load that file, so colors defined as CSS variables
+ * (card fill, headings, count numbers) are lost and the canvas stays white.
+ * Copy the live computed colors onto the element as inline styles for the
+ * capture, then restore the previous inline values.
+ */
+const inlineResolvedColors = (element) => {
+    const restore = [];
+    const nodes = [element, ...element.querySelectorAll("*")];
+
+    nodes.forEach((node) => {
+        if (!(node instanceof HTMLElement)) return;
+        if (node.closest(".highcharts-container, .leaflet-container")) return;
+
+        const computed = window.getComputedStyle(node);
+
+        INLINE_COLOR_PROPS.forEach((property) => {
+            const value = computed.getPropertyValue(property);
+            if (!isPaintedColor(value)) return;
+
+            const previous = node.style.getPropertyValue(property);
+            const priority = node.style.getPropertyPriority(property);
+
+            node.style.setProperty(property, value, "important");
+            restore.push([node, property, previous, priority]);
+        });
+    });
+
+    return () => {
+        for (let index = restore.length - 1; index >= 0; index -= 1) {
+            const [node, property, previous, priority] = restore[index];
+            if (previous) {
+                node.style.setProperty(property, previous, priority);
+            } else {
+                node.style.removeProperty(property);
+            }
+        }
+    };
+};
+
+const shouldIgnoreForCapture = (element, el) => {
+    if (
+        el.classList?.contains("pdf-exclude") ||
+        el.classList?.contains("pdf-export-hide") ||
+        el.classList?.contains("global-spinner-overlay")
+    ) {
+        return true;
+    }
+
+    if (element.contains(el) || el.contains(element)) return false;
+
+    return (
+        el.classList?.contains("leaflet-container") ||
+        el.classList?.contains("highcharts-container")
+    );
+};
+
 const captureElement = async (element) => {
     if (!element) {
         throw new Error("PDF element not found");
@@ -44,19 +117,23 @@ const captureElement = async (element) => {
      * Do NOT call scrollIntoView() here because it makes the page jump while
      * the PDF is being generated.
      */
-    return html2canvas(element, {
-        scale: 1.5,
-        useCORS: true,
-        allowTaint: false,
-        backgroundColor: "#ffffff",
-        scrollX: -window.scrollX,
-        scrollY: -window.scrollY,
-        logging: false,
-        imageTimeout: 5000,
-        ignoreElements: (el) =>
-            el.classList?.contains("pdf-exclude") ||
-            el.classList?.contains("pdf-export-hide"),
-    });
+    const restoreColors = inlineResolvedColors(element);
+
+    try {
+        return await html2canvas(element, {
+            scale: 1.5,
+            useCORS: true,
+            allowTaint: false,
+            backgroundColor: "#ffffff",
+            scrollX: -window.scrollX,
+            scrollY: -window.scrollY,
+            logging: false,
+            imageTimeout: 3000,
+            ignoreElements: (el) => shouldIgnoreForCapture(element, el),
+        });
+    } finally {
+        restoreColors();
+    }
 };
 
 const getCanvasSizeMm = (pdf, canvas) => {
@@ -190,30 +267,53 @@ const getDashboardBlocks = (dashboard) => {
     return blocks;
 };
 
+const setChartAnimation = (enabled) => {
+    Highcharts.setOptions({
+        chart: { animation: enabled },
+        plotOptions: { series: { animation: enabled } },
+    });
+};
+
 /*
- * Tab charts in this dashboard are rendered asynchronously. Some charts
- * (especially HbA1c, Glucose, Lipid Profile and Thyroid Profile) can have
- * an SVG in the DOM before their actual data has finished rendering.
- * Therefore we intentionally use a reliable render wait for tab captures
- * instead of trying to detect SVG stability.
+ * A tab chart mounts its axes before the series marks exist. Wait until a
+ * point, line, or area has a real size so HbA1c, Glucose, Lipid, and Thyroid
+ * are not captured empty.
  */
-const setTabAndWait = async (callback, tabIndex) => {
+const sectionChartReady = (sectionSelector) => {
+    const section = getVisibleElement(sectionSelector);
+    if (!section) return false;
+
+    const marks = section.querySelectorAll(
+        ".highcharts-series .highcharts-point, .highcharts-series .highcharts-graph, .highcharts-series .highcharts-area"
+    );
+
+    for (const mark of marks) {
+        const rect = mark.getBoundingClientRect();
+        if (rect.width > 1 && rect.height > 1) return true;
+    }
+
+    return Boolean(section.querySelector(".highcharts-no-data"));
+};
+
+const waitForSectionChart = async (sectionSelector) => {
+    const deadline = performance.now() + TAB_RENDER_TIMEOUT;
+
+    while (performance.now() < deadline) {
+        if (sectionChartReady(sectionSelector)) return;
+        await wait(CHART_POLL_INTERVAL);
+    }
+};
+
+const setTabAndWait = async (callback, tabIndex, sectionSelector) => {
     if (!callback) return;
 
     callback(tabIndex);
-
-    // Let React/MUI commit the new selected tab.
     await nextPaint();
+    await waitForSectionChart(sectionSelector);
 
-    // Allow the chart data and animation to finish rendering.
-    await wait(TAB_RENDER_WAIT);
-
-    // Recalculate chart dimensions after the tab becomes visible.
     window.dispatchEvent(new Event("resize"));
     await nextPaint();
-
-    // Small final safety buffer before html2canvas.
-    await wait(150);
+    await waitForSectionChart(sectionSelector);
 };
 
 const restoreTab = async (callback, tabIndex) => {
@@ -327,7 +427,7 @@ const exportInactiveTabsAfterSection = async ({
     for (let tabIndex = 0; tabIndex < tabCount; tabIndex += 1) {
         if (tabIndex === activeTabValue) continue;
 
-        await setTabAndWait(onTabChange, tabIndex);
+        await setTabAndWait(onTabChange, tabIndex, sectionSelector);
 
         const section = getVisibleElement(sectionSelector);
         if (!section) continue;
@@ -382,6 +482,8 @@ export const exportPDF = async ({
         pageNumber += 1;
         usedHeightMm = PAGE_MARGIN;
     };
+
+    setChartAnimation(false);
 
     try {
         const blocks = getDashboardBlocks(dashboard);
@@ -607,6 +709,7 @@ export const exportPDF = async ({
             showSuccess("PDF generated successfully.");
         }
     } finally {
+        setChartAnimation(true);
         window.scrollTo(scrollX, scrollY);
     }
 };
