@@ -156,7 +156,7 @@ const SelectedDateAppointments = (props) => {
                                             <span className='appointmenticon color-yellow d-flex'><ScheduleIcon></ScheduleIcon></span>
                                             <span className='color-grey'>
                                             {(element.fromtime === null || element.fromtime === "null" || element.totime === null || element.totime === "null") 
-                                            ? "Time details not provided" 
+                                            ? t("Time details not provided" )
                                             : element.fromtime + '-' + element.totime}
                                             </span>
                                             {/* <span className='color-grey'> 
