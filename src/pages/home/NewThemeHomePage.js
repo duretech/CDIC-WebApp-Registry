@@ -2127,7 +2127,7 @@ function NewThemeHomePage(props) {
                             : renderNewStyleMenuitems()} */}
                         </div>
                         <div className="version-tag web-version-tag">
-                          {t("Version No")} : 1.0.8s
+                          {t("Version No")} : 1.1.2s
                           {/*{Configuration != null ? Configuration.mobileAppVersion : ""}*/}
                         </div>
                       </Grid>
@@ -2800,7 +2800,7 @@ function NewThemeHomePage(props) {
                         : renderNewStyleMenuitems()} */}
                     </div>
                     <div className="version-tag web-version-tag">
-                      {t("Version No")} : 1.0.8s
+                      {t("Version No")} : 1.1.2s
                       {/*{Configuration != null ? Configuration.mobileAppVersion : ""}*/}
                     </div>
                   </Grid>
@@ -4019,7 +4019,7 @@ function NewThemeHomePage(props) {
                         : renderNewStyleMenuitems()} */}
                     </div>
                     <div className="version-tag web-version-tag">
-                      {t("Version No")} : 1.0.8s
+                      {t("Version No")} : 1.1.2s
                       {/*{Configuration != null ? Configuration.mobileAppVersion : ""}*/}
                     </div>
                   </Grid>

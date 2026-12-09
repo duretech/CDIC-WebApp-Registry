@@ -640,7 +640,7 @@ function SidebarNew({
               <></>
             )}
             <div className="version-tag">
-              {t("Version No")} : 1.0.8s
+              {t("Version No")} : 1.1.2s
             </div>{" "}
             {/*{Configuration != null ? Configuration.mobileAppVersion : ""}*/}
           </Drawer>
