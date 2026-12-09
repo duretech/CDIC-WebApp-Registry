@@ -48,6 +48,49 @@ const isPaintedColor = (value) =>
     value !== "rgba(0, 0, 0, 0)";
 
 /*
+ * Production serves dashboard CSS from a <link>. html2canvas clones the page
+ * into an iframe that does not load that file, so flex, tab spacing, and
+ * other layout rules disappear. cssRules is readable on the live page.
+ * Copy it into the clone as a <style> tag. Cross-origin sheets (Leaflet,
+ * Font Awesome) throw and are skipped.
+ */
+let sameOriginCssText = null;
+
+const getSameOriginCssText = () => {
+    if (sameOriginCssText !== null) return sameOriginCssText;
+
+    let css = "";
+    Array.from(document.styleSheets).forEach((sheet) => {
+        if (sheet.disabled) return;
+
+        let rules;
+        try {
+            rules = sheet.cssRules;
+        } catch (error) {
+            return;
+        }
+        if (!rules) return;
+
+        Array.from(rules).forEach((rule) => {
+            if (rule.cssText) css += `${rule.cssText}\n`;
+        });
+    });
+
+    sameOriginCssText = css;
+    return css;
+};
+
+const applyLiveStylesToClone = (clonedDocument) => {
+    const css = getSameOriginCssText();
+    if (!css || !clonedDocument?.head) return;
+
+    const style = clonedDocument.createElement("style");
+    style.setAttribute("data-pdf-export-css", "true");
+    style.appendChild(clonedDocument.createTextNode(css));
+    clonedDocument.head.appendChild(style);
+};
+
+/*
  * Production CSS is an external stylesheet. html2canvas clones the page into
  * an iframe that does not load that file, so colors defined as CSS variables
  * (card fill, headings, count numbers) are lost and the canvas stays white.
@@ -130,6 +173,9 @@ const captureElement = async (element) => {
             logging: false,
             imageTimeout: 3000,
             ignoreElements: (el) => shouldIgnoreForCapture(element, el),
+            onclone: (clonedDocument) => {
+                applyLiveStylesToClone(clonedDocument);
+            },
         });
     } finally {
         restoreColors();
