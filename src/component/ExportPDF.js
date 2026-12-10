@@ -287,7 +287,7 @@ const getDashboardBlocks = (dashboard) => {
         blocks.push(element);
     };
 
-    Array.from(root.children).forEach((child) => {
+    const addChildBlock = (child) => {
         /* Header */
         if (child.classList.contains("d-flex")) {
             addBlock(child);
@@ -308,6 +308,26 @@ const getDashboardBlocks = (dashboard) => {
 
         /* Everything else stays in original order. */
         addBlock(child);
+    };
+
+    const mobileApp = Boolean(window.cordova);
+
+    Array.from(root.children).forEach((child) => {
+        /*
+         * On the mobile app the heading is captured with the registration
+         * cards so the first PDF page is not left with only the title.
+         * The browser keeps the heading and the cards as separate blocks.
+         */
+        if (child.classList.contains("pdf-dashboard-intro")) {
+            if (mobileApp) {
+                addBlock(child);
+                return;
+            }
+            Array.from(child.children).forEach(addChildBlock);
+            return;
+        }
+
+        addChildBlock(child);
     });
 
     return blocks;

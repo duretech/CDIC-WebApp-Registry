@@ -18,8 +18,8 @@ import {
 const OUCountryId = "YUv0ube9634";
 export const APP_LOCALE = "PRODUCT";
 export const Configuration = {
-  mobileAppVersion: "1.3.0",
-  mobileAppMode: "debug",
+  mobileAppVersion: "1.1.2",
+  mobileAppMode: "release",
   mobileAppDownloadUrl:
     "YOUR_GOOGLE_APP_URL", 
   mobileAppiOSUrl: "YOUR_APPLE_APP_URL", 

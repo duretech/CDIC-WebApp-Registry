@@ -14,6 +14,7 @@ import RecordsFilters from "./RecordsFilters";
 import RecordsPagination from "./RecordsPagination";
 import RecordsTable from "./RecordsTable";
 import RecordPreviewModal from "./RecordPreviewModal";
+import { openRecordOnDevice } from "./openRecordFile";
 import {
   defaultFilters,
   filterRecords,
@@ -144,8 +145,9 @@ function RecordsRepository() {
     downloadingRef.current = id;
     setDownloadingId(id);
     setGlobalSpinner(true);
-    getRecordFile(record, record.fileName)
-      .then((file) => {
+    const save = window.cordova
+      ? openRecordOnDevice(record)
+      : getRecordFile(record, record.fileName).then((file) => {
         const url = URL.createObjectURL(file.blob);
         const link = document.createElement("a");
         link.href = url;
@@ -154,7 +156,8 @@ function RecordsRepository() {
         link.click();
         link.remove();
         URL.revokeObjectURL(url);
-      })
+      });
+    save
       .catch((error) => showError(error.message || t("Unable to download this file.")))
       .finally(() => {
         downloadingRef.current = "";

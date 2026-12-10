@@ -2920,6 +2920,7 @@ function NewThemeHomePageDrop(props) {
                     {/* dashboard section */}
                     <div className="pt-30 mainLandingHome" style={{ marginTop: "72px" }}>
                       <div className="main-cdic-dashboard">
+                        <div className="pdf-dashboard-intro">
                         <div className="d-flex justify-space-between align-items-center mb-25px">
                           <h4 className="main-heading mb-0 mt-0">
                             {t("T1D ANALYTICAL DASHBOARD OVERVIEW")}
@@ -3115,6 +3116,7 @@ function NewThemeHomePageDrop(props) {
                             </Grid>
                           )}
                         </Grid>
+                        </div>
 
 
                         <div className="main-second-mainchartSection">
