@@ -40,6 +40,63 @@ public/runtime-config.json
 
 ---
 
+## 🔐 Encryption secrets
+
+The app encrypts browser storage and offline database records in the browser. The source ships with placeholders only. Replace each placeholder with a value you generate locally, then rebuild. Do not commit the real values.
+
+These values are compiled into the frontend bundle. They keep the repository free of real keys. They do not stay secret from someone who can read the built JavaScript.
+
+Use the same key and IV everywhere that must read data encrypted by another environment. Changing a value makes data already encrypted with the old value unreadable. That includes `localStorage` and the offline PouchDB data.
+
+### Which file to edit
+
+| Placeholder | File | Rule |
+|---|---|---|
+| `YOUR_AES_KEY_16B` | `src/imon/encryption/AesEnc.js` | Exactly 16, 24, or 32 characters (AES-128, AES-192, or AES-256) |
+| `YOUR_AES_IV_16CH` | `src/imon/encryption/AesEnc.js` | Exactly 16 characters |
+| `YOUR_AES_PASSPHRASE` | `src/imon/encryption/AESUtil.js` | At least 32 random characters |
+| `YOUR_CRYPTOJS_SECRET_KEY` | `src/imon/encryption/CryptoJS.js` | At least 32 random characters |
+| `YOUR_OFFLINE_DB_PASSWORD` | `src/db.js` | At least 32 random characters |
+| `YOUR_POUCHDB_PASSWORD` | `src/imon/config/pouchDB.js` | At least 32 random characters |
+
+`AesEnc.js` encrypts login credentials and other values stored in the browser. `AESUtil.js` is the passphrase used by the API encryption helper. `CryptoJS.js` is a separate text encryption helper. `src/db.js` and `src/imon/config/pouchDB.js` are the passwords for the two offline databases.
+
+### How to create the values
+
+From the project root, with Node.js:
+
+```bash
+# AesEnc.js SECRET_KEY — 32 characters, AES-256
+node -e "console.log(require('crypto').randomBytes(16).toString('hex'))"
+
+# AesEnc.js INIT_VECTOR — 16 characters
+node -e "console.log(require('crypto').randomBytes(8).toString('hex'))"
+
+# Passphrase or database password — use a new value for each file
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+OpenSSL does the same thing:
+
+```bash
+openssl rand -hex 16
+openssl rand -hex 8
+openssl rand -base64 32
+```
+
+### Replace them
+
+1. Generate one key and one IV for `src/imon/encryption/AesEnc.js`.
+2. Replace `YOUR_AES_KEY_16B` and `YOUR_AES_IV_16CH` in that file. The key length must be 16, 24, or 32 characters, and the IV must be 16 characters. A different length makes AES encryption fail.
+3. Generate a separate passphrase for each of the other four files.
+4. Replace `YOUR_AES_PASSPHRASE` in `src/imon/encryption/AESUtil.js`.
+5. Replace `YOUR_CRYPTOJS_SECRET_KEY` in `src/imon/encryption/CryptoJS.js`.
+6. Replace `YOUR_OFFLINE_DB_PASSWORD` in `src/db.js`.
+7. Replace `YOUR_POUCHDB_PASSWORD` in `src/imon/config/pouchDB.js`.
+8. Rebuild with `npm run build`.
+
+---
+
 ## 🔐 Basic Authentication Configuration
 
 Basic Authentication requires a Base64-encoded value derived from username and password use below default credentials for same:
@@ -137,6 +194,7 @@ https://YOUR_SERVER_URL/cdicv2
 ## ✅ Final Checklist
 
 - runtime-config.json updated
+- encryption placeholders replaced in `AesEnc.js`, `AESUtil.js`, `CryptoJS.js`, `src/db.js`, and `src/imon/config/pouchDB.js`
 - placeholder Base64 key replaced during deployment
 - basename matches folder
 - media folder created
