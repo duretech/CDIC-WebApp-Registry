@@ -64,9 +64,6 @@ function Login({ onSuccess }) {
     agreePrivacy: true,
     agreeConsent: true,
     ageconfirmation: true
-    // username:"NikhilG",
-    // username:"hsw_user1",
-    // password:"Dure@123"
   });
   const healthWorkerRole = "healthworker"
   const cdicHCP = "CDIC-HCP"

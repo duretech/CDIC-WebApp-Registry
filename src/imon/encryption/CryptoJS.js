@@ -1,7 +1,8 @@
 import CryptoJS from "crypto-js";
 
 // Define a secret key for encryption and decryption
-const secretKey = "thisIsATempKey";  // Make sure this key is strong and stored securely
+// Replace before use. Steps are in README.md under "Encryption secrets".
+const secretKey = "YOUR_CRYPTOJS_SECRET_KEY";
 
 // Function to encrypt text
 export const encryptText = (text) => {

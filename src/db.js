@@ -9,7 +9,8 @@ class OfflineDbClass{
     constructor(){
         this.db = null;
         this.appdb = null;
-        this.password = 'Healthworker@123';
+        // Replace before use. Steps are in README.md under "Encryption secrets".
+        this.password = 'YOUR_OFFLINE_DB_PASSWORD';
         this.crpyKey = null
     }
     setPouchDBDatabase() {

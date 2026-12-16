@@ -22,7 +22,8 @@ var aesUtil = new AesUtil(256, 1000);
 class OffileDbClass {
 
   constructor() {
-    this.password = 'oneImpactDb@123'
+    // Replace before use. Steps are in README.md under "Encryption secrets".
+    this.password = 'YOUR_POUCHDB_PASSWORD'
     this.crpyKey = null
     this.dbInstanc = null;
     this.store = store.getState();

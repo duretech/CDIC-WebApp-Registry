@@ -1,6 +1,7 @@
 var CryptoJS = require("crypto-js");
 
-const passphrase = "dure@techno";
+// Replace before use. Steps are in README.md under "Encryption secrets".
+const passphrase = "YOUR_AES_PASSPHRASE";
 
 var AesUtil = function (keySize, iterationCount) {
   this.keySize = keySize / 32;

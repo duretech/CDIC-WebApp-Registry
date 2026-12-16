@@ -1,9 +1,10 @@
 // cryptoUtils.js
 import CryptoJS from "crypto-js";
 
-// Define the key and IV as 16-byte strings
-const SECRET_KEY = "1234567890123456"; // 16 characters = 16 bytes
-const INIT_VECTOR = "abcdefghijklmnop"; // 16 characters = 16 bytes
+// Replace before use. Steps are in README.md under "Encryption secrets".
+// SECRET_KEY must be exactly 16, 24, or 32 characters. INIT_VECTOR must be exactly 16 characters.
+const SECRET_KEY = "YOUR_AES_KEY_16B";
+const INIT_VECTOR = "YOUR_AES_IV_16CH";
 
 // Convert key and IV to WordArray
 const key = CryptoJS.enc.Utf8.parse(SECRET_KEY);
