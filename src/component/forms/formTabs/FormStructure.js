@@ -1084,9 +1084,9 @@ useEffect(() => {
       (staticOptions || []).forEach(collectLocal);
       (rxList || []).forEach(collectLocal);
 
-      if (!isRxNormSearchEnabled()) {
-        return callback(localMatches);
-      }
+      // if (!isRxNormSearchEnabled()) {
+      //   return callback(localMatches);
+      // }
 
       if (rxNormAbortRef.current) {
         rxNormAbortRef.current.abort();
