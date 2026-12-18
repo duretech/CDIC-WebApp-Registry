@@ -55,6 +55,16 @@ const PatientListMobileUI = ({columns, data, itemsPerPage}) => {
   const classes = useStyles();
   const { t, i18n } = useTranslation();
 
+  const isUploadColumn = (name) => {
+    const value = String(name || "").trim().toLowerCase();
+    return (
+      value === "upload" ||
+      value === "file upload" ||
+      value === String(t("Upload")).trim().toLowerCase() ||
+      value === String(t("File Upload")).trim().toLowerCase()
+    );
+  };
+
   const handleChange = (event, value) => setPage(value);
   
   const handleAccordionChange = (panel) => (event, isExpanded) => {
@@ -133,8 +143,7 @@ const PatientListMobileUI = ({columns, data, itemsPerPage}) => {
                     col.name !== "Patient Dashboard" && 
                     col.name !== "Follow up" && 
                     col.name !== "Patient Card" &&
-                    col.name !== "Upload" &&
-                    col.name !== t("Upload")
+                    !isUploadColumn(col.name)
                   )
                   .map((col, colIndex) => (
                     <p className="alerts_description_fields row-block" key={`${uniqueKey}-col-${colIndex}`}>
@@ -152,7 +161,7 @@ const PatientListMobileUI = ({columns, data, itemsPerPage}) => {
                     if (
                       (key === "followup" && !_.find(columns, { name: "Follow up" })) ||
                       (key === "view" && !_.find(columns, { name: "Patient Dashboard" })) ||
-                      (key === "upload" && !_.find(columns, (col) => col.name === "Upload" || col.name === t("Upload")))
+                      (key === "upload" && !_.find(columns, (col) => isUploadColumn(col.name)))
                     ) {
                       return null;
                     }
@@ -168,7 +177,7 @@ const PatientListMobileUI = ({columns, data, itemsPerPage}) => {
                           : key === "view" ? t("Patient Dashboard")
                           : key === "followup" ? t("Follow up")
                           : key === "patientcard" ? t("Patient Card")
-                          : key === "upload" ? t("Upload")
+                          : key === "upload" ? t("File Upload")
                           : ""
                         }
                         onClick={(e) => onClickHandler && onClickHandler(e)}
@@ -177,7 +186,7 @@ const PatientListMobileUI = ({columns, data, itemsPerPage}) => {
                         {key === "view" && <><span title={t("Patient Dashboard")}><VisibilityIcon /></span><span className="ml-10px"></span></>}
                         {key === "followup" && <><span title={t("Follow up")}><AssignmentTurnedInIcon /></span> <span className="ml-10px"></span></>}
                         {key === "patientcard" && <><span title={t("Patient Card")}><PortraitIcon /></span> <span className="ml-10px"></span></>}
-                        {key === "upload" && <><span title={t("Upload")}><CloudUploadIcon /></span> <span className="ml-10px"></span></>}
+                        {key === "upload" && <><span title={t("File Upload")}><CloudUploadIcon /></span> <span className="ml-10px"></span></>}
                       </Button>
                     );
                   })}

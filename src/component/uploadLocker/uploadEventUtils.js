@@ -105,6 +105,49 @@ export function resolveUploadFields(stage) {
   return { fileFields, companionFields };
 }
 
+/**
+ * Mobile pickers often omit the extension or send an empty / generic MIME type.
+ * Prefer a known extension, then the MIME type.
+ */
+export function resolveUploadExtension(file) {
+  const name = String(file?.name || "");
+  if (name.includes(".")) {
+    const fromName = name.split(".").pop().toLowerCase();
+    if (ALLOWED_EXTENSIONS.includes(fromName)) return fromName;
+  }
+  const type = String(file?.type || "").toLowerCase();
+  if (type === "image/jpeg" || type === "image/jpg") return "jpg";
+  if (type === "image/png") return "png";
+  if (type === "application/pdf" || type === "application/x-pdf") return "pdf";
+  return "";
+}
+
+const mimeForExtension = (extension) =>
+  extension === "png" ? "image/png" : extension === "pdf" ? "application/pdf" : "image/jpeg";
+
+/** Gives a mobile-picked file a name and MIME type the upload checks can read. */
+export function normalizeUploadFile(file) {
+  if (!file) return file;
+  const extension = resolveUploadExtension(file);
+  if (!extension) return file;
+  const allowedMimes = ALLOWED_MIME_TYPES[extension] || [];
+  const typeOk = Boolean(file.type && allowedMimes.includes(file.type));
+  const currentExt = String(file.name || "").includes(".")
+    ? String(file.name).split(".").pop().toLowerCase()
+    : "";
+  const nameOk = ALLOWED_EXTENSIONS.includes(currentExt);
+  if (nameOk && typeOk) return file;
+  const name = nameOk ? file.name : `upload.${extension === "jpeg" ? "jpg" : extension}`;
+  try {
+    return new File([file], name, {
+      type: typeOk ? file.type : mimeForExtension(extension),
+      lastModified: file.lastModified || Date.now(),
+    });
+  } catch (e) {
+    return file;
+  }
+}
+
 /** Returns a translated error message, or undefined when the file is acceptable. */
 export function validateUploadFile(files, t = (s) => s) {
   const list = Array.isArray(files) ? files : files ? [files] : [];
@@ -113,11 +156,13 @@ export function validateUploadFile(files, t = (s) => s) {
 
   const file = list[0];
   if (!file || !file.size) return t("The selected file is empty");
-  const extension = (file.name || "").split(".").pop().toLowerCase();
-  if (
-    !ALLOWED_EXTENSIONS.includes(extension) ||
-    !ALLOWED_MIME_TYPES[extension].includes(file.type)
-  ) {
+  const extension = resolveUploadExtension(file);
+  const type = String(file.type || "").toLowerCase();
+  const typeOk =
+    !type ||
+    type === "application/octet-stream" ||
+    (ALLOWED_MIME_TYPES[extension] || []).includes(type);
+  if (!extension || !typeOk) {
     return t("Only JPG, PNG, and PDF files are allowed");
   }
   if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
@@ -389,7 +434,7 @@ export async function damagedFileContentError(file, t = (s) => s) {
   } catch (e) {
     return t(DAMAGED_FILE_MESSAGE);
   }
-  const extension = (file.name || "").split(".").pop().toLowerCase();
+  const extension = resolveUploadExtension(file);
   const structureError = damagedFileBytesError(bytes, extension, t);
   if (structureError) return structureError;
   if (extension === "jpg" || extension === "jpeg" || extension === "png") {

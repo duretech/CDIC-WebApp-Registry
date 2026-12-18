@@ -7,10 +7,36 @@ import {
   ACCEPT_ATTRIBUTE,
   MAX_FILE_SIZE_MB,
   getDataElementLabel,
+  normalizeUploadFile,
   validateUploadFile,
 } from "./uploadEventUtils";
 
 const { Field } = ReactFinalForm;
+
+const hasNativeChooser = () =>
+  typeof window !== "undefined" &&
+  window.cordova &&
+  window.chooser &&
+  typeof window.chooser.getFile === "function";
+
+async function fileFromChooser(picked) {
+  if (!picked) return null;
+  const type = picked.mediaType || picked.type || "";
+  const name = picked.name || "upload";
+  try {
+    if (picked.dataURI) {
+      const blob = await (await fetch(picked.dataURI)).blob();
+      return new File([blob], name, { type: blob.type || type });
+    }
+    if (picked.data) {
+      const bytes = picked.data instanceof Blob ? picked.data : new Uint8Array(picked.data);
+      return new File([bytes], name, { type });
+    }
+  } catch (e) {
+    return null;
+  }
+  return null;
+}
 
 function DropZoneInput({ input, meta, label, required }) {
   const { t } = useTranslation();
@@ -20,11 +46,28 @@ function DropZoneInput({ input, meta, label, required }) {
   const showError = meta.error && (meta.touched || meta.submitFailed);
 
   const setFiles = (fileList) => {
-    input.onChange(fileList && fileList.length > 0 ? Array.from(fileList) : []);
+    const files = fileList && fileList.length > 0
+      ? Array.from(fileList).slice(0, 1).map(normalizeUploadFile)
+      : [];
+    input.onChange(files);
     input.onBlur();
   };
 
-  const openBrowse = () => inputRef.current && inputRef.current.click();
+  const openBrowse = async () => {
+    if (hasNativeChooser()) {
+      try {
+        const picked = await window.chooser.getFile({
+          mimeTypes: ["image/jpeg", "image/png", "application/pdf"],
+        });
+        const nativeFile = await fileFromChooser(picked);
+        if (nativeFile) setFiles([nativeFile]);
+      } catch (e) {
+        // The picker was cancelled.
+      }
+      return;
+    }
+    if (inputRef.current) inputRef.current.click();
+  };
 
   const onDrop = (e) => {
     e.preventDefault();
@@ -51,7 +94,7 @@ function DropZoneInput({ input, meta, label, required }) {
         onDragEnter={onDragOver}
         onDragLeave={() => setDragActive(false)}
         onDrop={onDrop}
-        onClick={file ? undefined : openBrowse}
+        onClick={!file && hasNativeChooser() ? openBrowse : undefined}
         onKeyDown={(e) => {
           if (!file && (e.key === "Enter" || e.key === " ")) {
             e.preventDefault();
@@ -62,16 +105,22 @@ function DropZoneInput({ input, meta, label, required }) {
         tabIndex={0}
         aria-label={label}
       >
-        <input
-          ref={inputRef}
-          type="file"
-          accept={ACCEPT_ATTRIBUTE}
-          style={{ display: "none" }}
-          onChange={(e) => {
-            setFiles(e.target.files);
-            e.target.value = "";
-          }}
-        />
+        {!file && !hasNativeChooser() && (
+          <input
+            ref={inputRef}
+            className="upload-locker-file-input"
+            type="file"
+            accept={ACCEPT_ATTRIBUTE}
+            aria-label={label}
+            onClick={(e) => e.stopPropagation()}
+            onDragOver={onDragOver}
+            onDrop={onDrop}
+            onChange={(e) => {
+              setFiles(e.target.files);
+              e.target.value = "";
+            }}
+          />
+        )}
         {file ? (
           <div className="upload-locker-file">
             <InsertDriveFileOutlinedIcon fontSize="small" />
