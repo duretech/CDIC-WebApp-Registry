@@ -664,31 +664,59 @@ export const exportPDF = async ({
         const fileName = "Registry-Dashboard-Overview.pdf";
         const pdfBlob = pdf.output("blob");
 
-        const showSuccess = (message) => {
+        const showAlert = (message, icon = "success") => {
             setTimeout(() => {
+                const title = icon === "success" ? "Success" : "Error";
                 swal({
-                    title: t ? t("Success") : "Success",
+                    title: t ? t(title) : title,
                     text: t ? t(message) : message,
-                    icon: "success",
+                    icon,
                     button: t ? t("OK") : "OK",
                 });
             }, 0);
         };
 
-        const saveForCordova = async () => {
-            const cordovaFile = window.cordova?.file;
+        const showSuccess = (message) => showAlert(message, "success");
 
-            if (!window.cordova || !cordovaFile) return false;
+        const uniqueUrls = (urls) =>
+            urls.filter((url, index) => url && urls.indexOf(url) === index);
 
-            const directoryUrl =
-                cordovaFile.cacheDirectory ||
-                cordovaFile.dataDirectory;
+        const processIOSFileUrl = (fileUrl) => {
+            let next = fileUrl || "";
+            if (
+                next.indexOf("http://localhost") !== -1 ||
+                next.indexOf("http:/localhost") !== -1
+            ) {
+                const pathMatch =
+                    next.match(/\/Users\/.*$/) || next.match(/\/var\/.*$/);
+                if (pathMatch) next = `file://${pathMatch[0]}`;
+            }
+            try {
+                return encodeURI(next);
+            } catch (error) {
+                return next;
+            }
+        };
 
-            if (!directoryUrl || !window.resolveLocalFileSystemURL) {
-                return false;
+        const openUrlsForEntry = (fileEntry) => {
+            const nativeUrl = fileEntry.nativeURL || "";
+            const file = window.cordova?.file || {};
+            if (window.cordova.platformId !== "ios") {
+                return uniqueUrls([nativeUrl]);
             }
 
-            const fileUrl = await new Promise((resolve, reject) => {
+            return uniqueUrls([
+                processIOSFileUrl(nativeUrl),
+                file.documentsDirectory
+                    ? file.documentsDirectory + fileEntry.name
+                    : "",
+                fileEntry.fullPath ? `file://${fileEntry.fullPath}` : "",
+                nativeUrl,
+            ]);
+        };
+
+        const writePdf = (directoryUrl) =>
+            new Promise((resolve, reject) => {
                 window.resolveLocalFileSystemURL(
                     directoryUrl,
                     (directoryEntry) => {
@@ -696,17 +724,12 @@ export const exportPDF = async ({
                             fileName,
                             { create: true, exclusive: false },
                             (fileEntry) => {
-                                fileEntry.createWriter(
-                                    (fileWriter) => {
-                                        fileWriter.onwriteend = () =>
-                                            //resolve(fileEntry.toURL());
-                                            //alert("fileEntry.nativeURL",fileEntry.nativeURL)
-                                            resolve(fileEntry.nativeURL);
-                                        fileWriter.onerror = reject;
-                                        fileWriter.write(pdfBlob);
-                                    },
-                                    reject
-                                );
+                                fileEntry.createWriter((fileWriter) => {
+                                    fileWriter.onwriteend = () =>
+                                        resolve(fileEntry);
+                                    fileWriter.onerror = reject;
+                                    fileWriter.write(pdfBlob);
+                                }, reject);
                             },
                             reject
                         );
@@ -715,50 +738,111 @@ export const exportPDF = async ({
                 );
             });
 
-            if (window.cordova.plugins?.fileOpener2) {
-                await new Promise((resolve) => {
-                    window.cordova.plugins.fileOpener2.open(
-                        fileUrl,
-                        "application/pdf",
-                        {
-                            error: () => resolve(),
-                            success: () => resolve(),
-                        }
-                    );
+        const openSavedPdf = (fileEntry) => {
+            const opener = window.cordova.plugins?.fileOpener2;
+            if (!opener) return Promise.resolve(false);
+
+            const urls = openUrlsForEntry(fileEntry);
+            const tryOpen = (index) =>
+                new Promise((resolve) => {
+                    if (index >= urls.length) {
+                        resolve(false);
+                        return;
+                    }
+
+                    opener.open(urls[index], "application/pdf", {
+                        success: () => resolve(true),
+                        error: (error) => {
+                            console.warn(
+                                "PDF open failed:",
+                                urls[index],
+                                error
+                            );
+                            tryOpen(index + 1).then(resolve);
+                        },
+                    });
                 });
 
+            return tryOpen(0);
+        };
+
+        const sharePdf = async () => {
+            if (
+                !navigator.share ||
+                typeof File === "undefined" ||
+                !navigator.canShare
+            ) {
+                return false;
+            }
+
+            try {
+                const shareFile = new File([pdfBlob], fileName, {
+                    type: "application/pdf",
+                });
+
+                if (!navigator.canShare({ files: [shareFile] })) return false;
+
+                await navigator.share({
+                    title: "T1D Dashboard",
+                    files: [shareFile],
+                });
+                return true;
+            } catch (shareError) {
+                if (shareError && shareError.name === "AbortError") return true;
+                console.warn("PDF share cancelled/unavailable:", shareError);
+                return false;
+            }
+        };
+
+        const saveForCordova = async () => {
+            const cordovaFile = window.cordova?.file;
+
+            if (!window.cordova || !cordovaFile || !window.resolveLocalFileSystemURL) {
+                return false;
+            }
+
+            const isIOS = window.cordova.platformId === "ios";
+            const directoryCandidates = (
+                isIOS
+                    ? [
+                          cordovaFile.documentsDirectory,
+                          cordovaFile.dataDirectory,
+                          cordovaFile.cacheDirectory,
+                          cordovaFile.tempDirectory,
+                      ]
+                    : [cordovaFile.cacheDirectory, cordovaFile.dataDirectory]
+            ).filter(Boolean);
+
+            if (!directoryCandidates.length) return false;
+
+            let fileEntry = null;
+            let lastWriteError = null;
+
+            for (const directoryUrl of directoryCandidates) {
+                try {
+                    fileEntry = await writePdf(directoryUrl);
+                    break;
+                } catch (error) {
+                    lastWriteError = error;
+                }
+            }
+
+            if (!fileEntry) {
+                throw lastWriteError || new Error("Unable to save PDF");
+            }
+
+            const opened = await openSavedPdf(fileEntry);
+            if (opened) {
                 showSuccess("PDF generated successfully.");
                 return true;
             }
 
-            if (
-                navigator.share &&
-                typeof File !== "undefined" &&
-                navigator.canShare
-            ) {
-                try {
-                    const shareFile = new File(
-                        [pdfBlob],
-                        fileName,
-                        { type: "application/pdf" }
-                    );
+            if (await sharePdf()) return true;
 
-                    if (navigator.canShare({ files: [shareFile] })) {
-                        await navigator.share({
-                            title: "T1D Dashboard",
-                            files: [shareFile],
-                        });
-                        return true;
-                    }
-                } catch (shareError) {
-                    console.warn(
-                        "PDF share cancelled/unavailable:",
-                        shareError
-                    );
-                }
-            }
-
-            showSuccess("PDF generated successfully.");
+            showAlert(
+                "PDF was saved, but it could not be opened.",
+                "error"
+            );
             return true;
         };
 
@@ -771,8 +855,12 @@ export const exportPDF = async ({
             }
         } catch (saveError) {
             console.error("Cordova PDF save failed:", saveError);
-            pdf.save(fileName);
-            showSuccess("PDF generated successfully.");
+            if (window.cordova) {
+                showAlert("PDF could not be saved on this device.", "error");
+            } else {
+                pdf.save(fileName);
+                showSuccess("PDF generated successfully.");
+            }
         }
     } finally {
         setChartAnimation(true);
