@@ -125,6 +125,37 @@ export function resolveUploadExtension(file) {
 const mimeForExtension = (extension) =>
   extension === "png" ? "image/png" : extension === "pdf" ? "application/pdf" : "image/jpeg";
 
+/**
+ * Some Android WebViews create a File with size 0 when copying another File/Blob.
+ * Keep the original bytes whenever the copy loses content.
+ */
+export function copyUploadFile(source, name, type) {
+  if (!source) return source;
+  const fileName = name || source.name || "upload";
+  const mime = type || source.type || "application/octet-stream";
+  const lastModified = source.lastModified || Date.now();
+  try {
+    const copied = new File([source], fileName, { type: mime, lastModified });
+    if (copied && copied.size) return copied;
+  } catch (e) {
+    // Fall through to a Blob copy, which keeps size on older WebViews.
+  }
+  try {
+    const blob =
+      typeof source.slice === "function"
+        ? source.slice(0, source.size, mime)
+        : new Blob([source], { type: mime });
+    if (blob && blob.size) {
+      blob.name = fileName;
+      blob.lastModified = lastModified;
+      return blob;
+    }
+  } catch (e) {
+    // Keep the original file if both copies fail.
+  }
+  return source;
+}
+
 /** Gives a mobile-picked file a name and MIME type the upload checks can read. */
 export function normalizeUploadFile(file) {
   if (!file) return file;
@@ -138,14 +169,7 @@ export function normalizeUploadFile(file) {
   const nameOk = ALLOWED_EXTENSIONS.includes(currentExt);
   if (nameOk && typeOk) return file;
   const name = nameOk ? file.name : `upload.${extension === "jpeg" ? "jpg" : extension}`;
-  try {
-    return new File([file], name, {
-      type: typeOk ? file.type : mimeForExtension(extension),
-      lastModified: file.lastModified || Date.now(),
-    });
-  } catch (e) {
-    return file;
-  }
+  return copyUploadFile(file, name, typeOk ? file.type : mimeForExtension(extension));
 }
 
 /** Returns a translated error message, or undefined when the file is acceptable. */
@@ -462,7 +486,7 @@ export function normalizeValue(psde, value) {
 
 export async function uploadFileResource(file) {
   const formData = new FormData();
-  formData.append("file", file);
+  formData.append("file", file, file.name || "upload");
   const res = await apiServices.postAPI("fileResources", formData);
   const id = res?.data?.response?.fileResource?.id;
   if (!id) {

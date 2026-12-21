@@ -206,6 +206,7 @@ function UploadLockerDialog({
       fullWidth
       className="upload-locker-dialog"
       aria-labelledby="upload-locker-title"
+      disableEnforceFocus={typeof window !== "undefined" && Boolean(window.cordova)}
     >
       <Form
         onSubmit={onSubmit}
